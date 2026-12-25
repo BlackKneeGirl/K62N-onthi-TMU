@@ -553,6 +553,82 @@
     .ws-logo,.ws-back{transition:none}
     body.ws-open .wrap{transform:none;filter:none}
   }
+
+  /* ===== Tuyết sảnh chính (chỉ sống ở sảnh, hủy khi vào workspace) ===== */
+  #snowCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+  /* Tuyet the/cuoi trang day len co the cham hang nut tren cung: cac nut
+     dieu khien noi tren canvas tuyet de khong bi che thao tac (canvas van
+     nam tren the/sidebar nen tuyet tren logo va the van hien nguyen).
+     Bo stacking context cua .wrap de z-index cua nut so duoc voi canvas. */
+  .wrap{z-index:auto}
+  .progress-sec{position:relative;z-index:1}
+  .headtools>*{position:relative;z-index:41}
+  #settingsBtn{position:relative;z-index:41}
+  body.snow-active{touch-action:pan-y}
+  body.snow-hover{cursor:grab}
+  body.snow-hover .card{cursor:grab}
+  body.snow-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+  body.snow-dragging .card{cursor:grabbing}
+  .snow-toggle,.snow-reset{
+    display:inline-flex;align-items:center;gap:9px;height:52px;border-radius:999px;
+    padding:0 20px;font-size:14.5px;font-weight:700;white-space:nowrap;flex:0 0 auto;
+    border:1px solid var(--line);color:var(--ink);
+    transition:border-color .25s ease,background .25s ease,color .25s ease}
+  .snow-toggle svg{width:18px;height:18px;flex:0 0 18px}
+  .snow-toggle{background:rgba(255,255,255,.92);color:#0b0e10;border-color:rgba(255,255,255,.6);
+    box-shadow:0 14px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.9)}
+  .snow-toggle:hover{background:#fff}
+  .snow-toggle[aria-pressed="false"]{background:var(--glass);color:var(--muted);border-color:var(--line);
+    box-shadow:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .snow-reset{background:var(--glass);color:#dfe6ee;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+  .snow-reset:hover{border-color:rgba(255,255,255,.4);background:var(--glass-2)}
+  .mutation-panel{margin:18px 2px 4px;border:1px solid var(--line-soft);border-radius:18px;
+    background:rgba(255,255,255,.035);overflow:hidden}
+  .mutation-panel summary{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:13px 15px;cursor:pointer;list-style:none;font-size:13.5px;font-weight:800;color:#eef3f8}
+  .mutation-panel summary::-webkit-details-marker{display:none}
+  .mutation-panel summary::after{content:"−";flex:none;width:22px;height:22px;border-radius:50%;
+    display:grid;place-items:center;font-size:15px;line-height:1;
+    background:rgba(255,255,255,.09);color:#c6ced8}
+  .mutation-panel:not([open]) summary::after{content:"+"}
+  .mutation-panel summary:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:-2px}
+  .mutation-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .mutation-table th,.mutation-table td{padding:8px 15px;text-align:left;vertical-align:top}
+  .mutation-table thead th{padding-top:2px;padding-bottom:6px;font-size:11px;font-weight:700;
+    letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+  .mutation-table tbody th{font-weight:500;color:#c6ced8;line-height:1.45}
+  .mutation-table tbody td{font-weight:800;color:#fff;text-align:right;white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  .mutation-table tbody tr{border-top:1px solid rgba(255,255,255,.07)}
+  .mutation-table .rare th,.mutation-table .rare td{color:#ffd98a}
+  .mutation-note{margin:0;padding:10px 15px 14px;font-size:11.5px;line-height:1.55;color:var(--faint)}
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap}
+  .toast{position:fixed;left:50%;
+    bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:#f4f6f8;color:#0a0b0d;
+    font-size:14.5px;font-weight:600;padding:13px 20px;border-radius:999px;
+    box-shadow:0 16px 40px rgba(0,0,0,.55);opacity:0;pointer-events:none;z-index:45;
+    transition:opacity .25s ease,transform .25s ease;
+    max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:880px){
+    .mutation-panel{flex:1 1 100%;order:10;margin:8px 0 2px}
+    .snow-toggle,.snow-reset{height:48px;padding:0 16px;font-size:14px}
+    /* Hang dau mobile: tim kiem + pill tien do mot hang, hai nut tuyet
+       xuong hang duoi thay vi ep pill tien do lai. */
+    .headtools{row-gap:10px}
+    .headprog{flex:1 1 calc(100% - 66px);order:1}
+    .snow-toggle{order:2}
+    .snow-reset{order:3}
+    .hub{order:4}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .toast{transition:none}
+    .snow-toggle,.snow-reset{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -1175,6 +1251,7 @@
 
   function openWorkspace(name, originEl){
     if(!APPS[name]) return;
+    if(window.__hallSnow) window.__hallSnow.destroy();
     window.clearTimeout(closeTimer);
     window.clearTimeout(destroyTimer);
     destroyTimer = 0;
@@ -1231,6 +1308,7 @@
       destroyTimer = window.setTimeout(destroyFrame, 320);
     }
     if(typeof window.__refreshHallProgress === "function") window.__refreshHallProgress();
+    if(window.__hallSnow) window.__hallSnow.init();
   }
 
   function goHall(){
@@ -1280,6 +1358,2544 @@
     document.body.classList.remove("is-loading");
     openWorkspace(startHash, null);
   }
+})();
+</script>
+<script>
+
+(function () {
+  "use strict";
+
+  /* Tuyet chi song o sanh chinh: module nay tu dung canvas + hai nut tuyet +
+     bang ty le dot bien khi vao sanh, va huy sach (canvas, DOM, listener,
+     vong lap) khi vao workspace mon on de khong giu them RAM luc hoc.
+     Trang thai lop tuyet luu localStorage rieng nen quay ve sanh tuyet da
+     boi them theo thoi gian hoc/vang mat. */
+  var instance = null;
+
+  function createSnow() {
+  var headtools = document.querySelector(".headtools");
+  var side = document.querySelector(".side");
+  if (!headtools || !side) return null;
+  var destroyed = false;
+  var listeners = [];
+  function on(target, type, fn, opts) {
+    target.addEventListener(type, fn, opts);
+    listeners.push([target, type, fn, opts]);
+  }
+
+  var canvas = document.createElement("canvas");
+  canvas.id = "snowCanvas";
+  canvas.setAttribute("aria-hidden", "true");
+  var toggleBtn = document.createElement("button");
+  toggleBtn.type = "button";
+  toggleBtn.className = "snow-toggle";
+  toggleBtn.id = "snowToggle";
+  toggleBtn.setAttribute("aria-pressed", "true");
+  toggleBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg><span id="snowToggleLabel">Tuyết: Bật</span>';
+  var resetBtn = document.createElement("button");
+  resetBtn.type = "button";
+  resetBtn.className = "snow-reset";
+  resetBtn.id = "snowReset";
+  resetBtn.textContent = "Xóa tuyết";
+  var hub = headtools.querySelector(".hub");
+  headtools.insertBefore(toggleBtn, hub);
+  headtools.insertBefore(resetBtn, hub);
+  var toggleLabel = toggleBtn.querySelector("#snowToggleLabel");
+
+  var panel = document.createElement("details");
+  panel.className = "mutation-panel";
+  panel.innerHTML =
+    '<summary>Tỷ lệ đột biến người tuyết</summary>' +
+    '<table class="mutation-table"><thead><tr><th scope="col">Đặc điểm</th>' +
+    '<th scope="col" style="text-align:right">Tỷ lệ</th></tr></thead><tbody>' +
+    '<tr><th scope="row">Tầng dưới giữ cúc áo</th><td>Luôn giữ</td></tr>' +
+    '<tr><th scope="row">Tầng 1 luôn có tay</th><td>100%</td></tr>' +
+    '<tr><th scope="row">Từ tầng 2 trở lên, mỗi tầng độc lập giữ tay</th><td>30% / tầng</td></tr>' +
+    '<tr><th scope="row">Có mũ</th><td>50%</td></tr>' +
+    '<tr><th scope="row">Khăn xanh lá</th><td>10%</td></tr>' +
+    '<tr><th scope="row">Khăn đen</th><td>10%</td></tr>' +
+    '<tr><th scope="row">Không mũi</th><td>5%</td></tr>' +
+    '<tr><th scope="row">Một mắt</th><td>1%</td></tr>' +
+    '<tr><th scope="row">Thiếu bất kỳ bộ phận nào</th><td>1–5%</td></tr>' +
+    '<tr class="rare"><th scope="row">Tổ hợp hiếm: 1 tay + 1 mắt + không mũi + khăn đen</th><td>0,1%</td></tr>' +
+    '</tbody></table>' +
+    '<p class="mutation-note">Tỷ lệ được quay khi người tuyết hoặc tầng mới hình thành. Tầng 1 luôn có tay; từ tầng 2 trở lên tay quay riêng 30% cho từng tầng nên tầng này có tay không ảnh hưởng tầng khác, kể cả khi người tuyết chỉ có 2 tầng. Tổ hợp hiếm ghi đè các tỷ lệ còn lại.</p>';
+  var spacer = side.querySelector(".spacer");
+  side.insertBefore(panel, spacer);
+
+  var statusEl = document.createElement("span");
+  statusEl.id = "snowStatus";
+  statusEl.className = "sr-only";
+  statusEl.setAttribute("aria-live", "polite");
+  var toastEl = document.createElement("div");
+  toastEl.className = "toast";
+  toastEl.setAttribute("role", "status");
+  toastEl.setAttribute("aria-live", "polite");
+  document.body.appendChild(canvas);
+  document.body.appendChild(statusEl);
+  document.body.appendChild(toastEl);
+  document.body.classList.add("snow-active");
+
+  var ctx = canvas.getContext("2d");
+  var settingsOverlay = document.getElementById("settingsOverlay");
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Khong chay tuyet duoi man hinh loading liquid-glass: cho loader xong
+     (body bo class is-loading) moi bat dau roi, mo trang khong co tuyet san. */
+  var loaderWait = document.body.classList.contains("is-loading");
+  var loaderTimer = 0;
+  if (loaderWait) {
+    loaderTimer = window.setInterval(function () {
+      if (destroyed || !document.body.classList.contains("is-loading")) {
+        window.clearInterval(loaderTimer);
+        loaderTimer = 0;
+        if (!destroyed) { loaderWait = false; updateRects(); startLoop(); if (snowOn) draw(); }
+      }
+    }, 120);
+  }
+  /* Choi tuyet tren the (von/cam/nem) khong duoc kich hoat click mo mon. */
+  var suppressClickUntil = 0;
+  function suppressClick() { suppressClickUntil = performance.now() + 450; }
+  on(window, "click", function (e) {
+    if (performance.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+
+  /* ================= Hằng số vật lý ================= */
+  var GRAVITY = 850;           // px/s^2: rơi chậm, dễ kiểm soát
+  var FAST_SWIPE = 820;        // px/s: nhanh hơn mức này là gạt tuyết, không vón cầu
+  var THROW_MIN = 240;         // px/s: thả chuột nhanh hơn mức này là ném
+  var STACK_MAX_VY = 420;      // tốc độ chạm dọc tối đa để xếp chồng; nhanh hơn là đập nát khối dưới
+  var STACK_MAX_VX = 260;      // tốc độ ngang tối đa khi đặt cầu lên trên
+  var SAFE_DROP = 115;         // px: rơi từ cao hơn mức này xuống khối dưới thì đập nát, không xếp được
+  var MIN_SEED_SNOW = 4.5;     // px tuyết đọng tối thiểu để vón/bốc một cầu mới
+  var MIN_ROLL_SNOW = 1.3;     // px tuyết ở mép dẫn tối thiểu để còn lăn được
+  var SEED_COOLDOWN = 0.65;    // s: nhịp trễ sau khi thả cầu trước khi vón cầu mới
+  var MAX_BALLS = 14;
+  var MAX_PARTICLES = 300;
+  var SEG = 90;                // độ phân giải lớp tuyết mỗi bề mặt
+
+  // Kích thước tối đa của cầu tuyết bằng 70% mức cũ: 30,8px trên màn hẹp
+  // (<640px) và 37,8px trên màn rộng (trước là 44/54px). Cầu chạm ngưỡng
+  // này là sụp ngay (xem growBall); tốc độ tăng trưởng giữ nguyên.
+  function maxBallR() { return (W < 640 ? 44 : 54) * 0.7; }
+  // Ngưỡng lăn quá lâu tỉ lệ theo bán kính hiện tại nên tại giới hạn mới
+  // nó cũng thấp tương ứng, không còn giữ mốc của cầu 44/54px cũ.
+  function rollLimit(ball) { return 2300 + Math.max(0, ball.r - 10) * 26; }
+
+  /* ================= Trạng thái ================= */
+  var snowOn = !reducedMotion;
+  var rafId = null, lastTime = 0, elapsed = 0;
+  // Nhịp tuyết ban đầu: mở trang (hoặc vừa xóa tuyết) hạt rơi nhanh hơn
+  // một chút và lớp đọng bồi nhanh hơn, rồi cả hai giảm dần theo hàm mũ
+  // về đúng tốc độ nhẹ thường ngày — không có tuyết đọng sẵn lúc mở trang.
+  var snowAge = 0, fallFactor = 2.15, accumFactor = 2.25;
+  function computeSnowTempo() {
+    // Ban đầu hạt rơi nhanh hơn gấp đôi tốc độ nhẹ và lớp đọng bồi nhanh
+    // tương ứng, rồi cả hai giảm dần theo hàm mũ về đúng tốc độ thường.
+    fallFactor = 1 + 1.15 * Math.exp(-snowAge / 6.5);
+    accumFactor = 1 + 1.25 * Math.exp(-snowAge / 8);
+  }
+  var W = 0, H = 0, DPR = 1;
+  var nextId = 1;
+  var balls = [];              // cầu tuyết: push | roll | rest | held | fly
+  var snowmen = [];            // người tuyết: tiers [r đáy, ...]
+  var particles = [];          // hạt bột + cục tuyết văng
+  var flakes = [];             // tuyết rơi
+  var events = [];             // nhật ký sự kiện
+  var pushBall = null, pushDir = 1, pushVel = 0;
+  var seedAccum = 0, seedSurface = -1;
+  var dropSuppress = null;     // sau click-thả: không vón/nhặt cầu mới ngay quanh điểm thả
+  var seedCooldownUntil = 0;   // mốc elapsed được vón/bốc cầu mới trở lại
+  var reverseAccum = 0;        // quãng chuột đã di ngược hướng lăn (px)
+  var lastBareAt = -9;
+  var lastSwipeAt = 0;
+
+  var pointer = { x: -999, y: -999, vx: 0, vy: 0, speed: 0, down: false, type: "mouse", lastT: 0, has: false, lastMoveElapsed: -9 };
+  var gesture = { mode: null, ball: null, samples: [] };
+
+  function logEvent(name) {
+    events.push(name);
+    if (events.length > 40) events.shift();
+  }
+  function setStatus(msg) { statusEl.textContent = msg; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  /* ================= Bề mặt đọng tuyết ================= */
+  // Hai nhóm bề mặt:
+  // 1) Tuyết ban đầu (zone "main"): hai thẻ nội dung bài học và mép dưới
+  //    cuối trang. Cơ chế như cũ: dày dần không trần cứng nhưng càng dày
+  //    tăng càng chậm, thỉnh thoảng bồi thành gò ngẫu nhiên cao hơn xung
+  //    quanh, lăn/gạt làm mỏng, không đủ tuyết thì không vón/lăn được.
+  // 2) Tuyết phía trên (zone "top", các phần trong ảnh chụp): thanh tìm
+  //    kiếm, pill tiến độ, nút Tuyết: Bật, nút Xóa tuyết, ô logo K và chữ
+  //    chữ "Ôn thi K62N" và dòng phụ của logo. Lớp tuyết này có giới
+  //    hạn độ dày tối đa (baseMaxH là trần cứng), luôn bằng phẳng, không
+  //    gò/lồi lõm ngẫu nhiên và không tràn/chảy xuống phía dưới phần tử.
+  //    Riêng chữ logo là bề mặt "glyph": tuyết bám ôm theo mép trên của
+  //    từng nét chữ (đo từ hình chữ thật) nhưng độ dày phẳng theo trần.
+  var surfaces = [];
+  [
+    { sel: ".logo .mark", label: "logo-mark", kind: "boxed", zone: "top", baseMaxH: 6 },
+    { sel: ".logo b", label: "logo-name", kind: "glyph", zone: "top", baseMaxH: 4.5 },
+    { sel: ".logo .logosub", label: "logo-sub", kind: "glyph", zone: "top", baseMaxH: 3 },
+    { sel: "#searchBtn", label: "search-btn", kind: "boxed", zone: "top", baseMaxH: 6 },
+    { sel: "#searchBox", label: "search-box", kind: "boxed", zone: "top", baseMaxH: 7 },
+    { sel: "#headProg", label: "progress-pill", kind: "boxed", zone: "top", baseMaxH: 7 },
+    { sel: ".snow-toggle", label: "snow-toggle", kind: "boxed", zone: "top", baseMaxH: 6.5 },
+    { sel: ".snow-reset", label: "snow-reset", kind: "boxed", zone: "top", baseMaxH: 6.5 },
+    { sel: "#cardDanLuan", label: "card-dan-luan", kind: "boxed", zone: "main", baseMaxH: 16 },
+    { sel: "#cardTracNghiem", label: "card-trac-nghiem", kind: "boxed", zone: "main", baseMaxH: 16 },
+    { sel: null, label: "ground", kind: "ground", zone: "main", baseMaxH: 20 }
+  ].forEach(function (cfg) {
+    var el = cfg.sel ? document.querySelector(cfg.sel) : null;
+    if (cfg.sel && !el) return;
+    surfaces.push(makeSurface(el, cfg));
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      if (destroyed) return;
+      surfaces.forEach(function (s) {
+        if (s.kind !== "glyph") return;
+        computeGlyphProfile(s);
+        for (var i = 0; i < SEG; i++) s.h[i] = Math.min(s.h[i], s.maxH * s.shape[i]);
+      });
+      updateRects();
+      if (snowOn) draw();
+    });
+  }
+
+  function makeSurface(el, cfg) {
+    var h = new Float32Array(SEG), shape = new Float32Array(SEG), tmp = new Float32Array(SEG);
+    var grain = [], sparkles = [];
+    for (var i = 0; i < 70; i++) grain.push({ n: Math.random(), d: Math.random(), s: rand(0.6, 1.7), a: rand(0.05, 0.2), dark: Math.random() < 0.45 });
+    for (var j = 0; j < 14; j++) sparkles.push({ n: Math.random(), phase: rand(0, Math.PI * 2) });
+    // Bán kính bo góc thật của phần tử để rút ngắn lớp tuyết ở hai đầu:
+    // tuyết chỉ nằm trên đoạn mép thẳng phía trên, kết thúc sát chỗ góc
+    // bắt đầu cong nên không tràn ra ngoài khung (thẻ 28px, pill/nút bo
+    // tròn hẳn, ô logo 14px). Chữ logo và mặt đất cuối trang không có
+    // khung bo.
+    var radiusL = 0, radiusR = 0;
+    if (el && cfg.kind === "boxed") {
+      var cs = window.getComputedStyle(el);
+      radiusL = parseFloat(cs.borderTopLeftRadius) || 0;
+      radiusR = parseFloat(cs.borderTopRightRadius) || 0;
+    }
+    var s = { el: el, label: cfg.label, kind: cfg.kind, zone: cfg.zone || "main",
+              flat: cfg.zone === "top", radiusL: radiusL, radiusR: radiusR,
+              baseMaxH: cfg.baseMaxH, maxH: cfg.baseMaxH,
+              minSeed: Math.min(MIN_SEED_SNOW, cfg.baseMaxH * 0.55),
+              taper: cfg.kind !== "ground", h: h, shape: shape, tmp: tmp, mounds: [], moundTimer: rand(9, 18),
+              rect: null, visible: true, grain: grain, sparkles: sparkles, seed: Math.random() * 100, glyph: null };
+    if (s.kind === "glyph") computeGlyphProfile(s);
+    else s.rect = surfaceRect(s);
+    resetLayer(s);
+    return s;
+  }
+  // Rect bao quanh đúng bề mặt chữ thật (không tính vùng trống của khối chứa)
+  function textRangeRect(el) {
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      var rects = range.getClientRects();
+      if (rects.length) {
+        var left = 1e9, top = 1e9, right = -1e9, bottom = -1e9;
+        for (var i = 0; i < rects.length; i++) {
+          left = Math.min(left, rects[i].left); top = Math.min(top, rects[i].top);
+          right = Math.max(right, rects[i].right); bottom = Math.max(bottom, rects[i].bottom);
+        }
+        return { left: left, top: top, right: right, bottom: bottom, width: right - left, height: bottom - top };
+      }
+    } catch (err) { /* dùng rect của phần tử bên dưới */ }
+    var r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+  }
+  // Đo đỉnh nét chữ thật: vẽ chữ lên canvas ẩn cùng font rồi quét cột pixel
+  // để biết ở mỗi vị trí ngang, nét chữ cao nhất nằm ở đâu (dấu Ô, chấm chữ
+  // i, thân chữ thấp...). Tuyết bám theo đúng đường đỉnh này, khe giữa các
+  // chữ không có nét thì không đọng.
+  function computeGlyphProfile(s) {
+    var el = s.el;
+    var text = (el.textContent || "").trim().replace(/\s+/g, " ");
+    var rect = textRangeRect(el);
+    s.rect = rect;
+    var er = el.getBoundingClientRect();
+    s.glyphOff = { dx: rect.left - er.left, dy: rect.top - er.top, w: rect.width, h: rect.height };
+    var top = new Float32Array(SEG), presence = new Float32Array(SEG), topSmooth = new Float32Array(SEG);
+    for (var i0 = 0; i0 < SEG; i0++) { top[i0] = rect.height * 0.35; topSmooth[i0] = rect.height * 0.35; }
+    s.glyph = { top: top, presence: presence, topSmooth: topSmooth, width: rect.width };
+    if (!text || rect.width < 4) return;
+    var cs = window.getComputedStyle(el);
+    var fs = parseFloat(cs.fontSize) || 16;
+    var scale = 3;
+    var cv = document.createElement("canvas");
+    var g = cv.getContext("2d");
+    var font = (cs.fontWeight || "400") + " " + (fs * scale) + "px " + cs.fontFamily;
+    function applyFont() {
+      g.font = font;
+      try { g.letterSpacing = ((parseFloat(cs.letterSpacing) || 0) * scale) + "px"; } catch (e) { /* trình duyệt cũ */ }
+    }
+    applyFont();
+    var m = g.measureText(text);
+    var textW = Math.max(1, m.width);
+    cv.width = Math.ceil(textW + 8);
+    cv.height = Math.ceil(fs * scale * 2.4);
+    applyFont();
+    g.fillStyle = "#ffffff";
+    g.textBaseline = "alphabetic";
+    var baseline = cv.height * 0.62;
+    g.fillText(text, 4, baseline);
+    var img;
+    try { img = g.getImageData(0, 0, cv.width, cv.height).data; }
+    catch (e) { return; }
+    var asc = m.fontBoundingBoxAscent || fs * scale * 0.85;
+    var desc = m.fontBoundingBoxDescent || fs * scale * 0.25;
+    var baselineRect = (rect.height - (asc + desc) / scale) / 2 + asc / scale;
+    for (var i = 0; i < SEG; i++) {
+      var x0 = 4 + (i / SEG) * textW, x1 = 4 + ((i + 1) / SEG) * textW;
+      var minY = Infinity, inkCols = 0, totalCols = 0;
+      for (var x = Math.floor(x0); x < Math.ceil(x1); x++) {
+        if (x < 0 || x >= cv.width) continue;
+        totalCols++;
+        for (var y = 0; y < cv.height; y++) {
+          if (img[(y * cv.width + x) * 4 + 3] > 40) {
+            if (y < minY) minY = y;
+            inkCols++;
+            break;
+          }
+        }
+      }
+      presence[i] = totalCols ? inkCols / totalCols : 0;
+      if (minY !== Infinity) top[i] = clamp(baselineRect - (baseline - minY) / scale, -3, rect.height);
+    }
+    // Làm mượt độ hiện diện; đường đỉnh cho vật lý lấy bao trên của nét chữ
+    // lân cận để cầu lăn qua chữ chỉ nhấp nhô nhẹ, không rơi vào khe chữ.
+    var presS = new Float32Array(SEG);
+    for (var a = 0; a < SEG; a++) {
+      presS[a] = (presence[Math.max(0, a - 1)] + presence[a] * 2 + presence[Math.min(SEG - 1, a + 1)]) / 4;
+    }
+    var env = new Float32Array(SEG);
+    for (var b = 0; b < SEG; b++) {
+      var best = rect.height * 0.35;
+      for (var o = -4; o <= 4; o++) {
+        var k = b + o;
+        if (k >= 0 && k < SEG && presence[k] > 0.03 && top[k] < best) best = top[k];
+      }
+      env[b] = best;
+    }
+    for (var c = 0; c < SEG; c++) {
+      topSmooth[c] = (env[Math.max(0, c - 2)] + env[Math.max(0, c - 1)] + env[c] * 2 +
+                      env[Math.min(SEG - 1, c + 1)] + env[Math.min(SEG - 1, c + 2)]) / 6;
+    }
+    s.glyph = { top: top, presence: presS, topSmooth: topSmooth, width: rect.width };
+    for (var d = 0; d < SEG; d++) {
+      // Không nhiễu ngẫu nhiên: nơi có nét chữ thì độ dày phẳng theo trần,
+      // khe giữa các chữ không có nét để bám nên không đọng.
+      s.shape[d] = clamp(presS[d] * 1.35, 0, 1);
+    }
+  }
+  // Độ dày s.h tính bằng px. Bề mặt "main" (hai thẻ + cuối trang) không có
+  // trần cứng: tuyết bồi thêm mãi, tốc độ bồi giảm dần theo độ dày hiện có.
+  // Bề mặt "top" phẳng và có trần cứng s.maxH: độ dày đồng đều trên đoạn
+  // mép thẳng phía trên (chữ logo thì đồng đều trên từng nét chữ), không
+  // nhiễu ngẫu nhiên. Tuyết không ôm theo cung bo góc: ở mọi bề mặt hộp
+  // có bo góc, lớp tuyết chỉ đơn giản ngắn lại ở hai đầu, kết thúc sát
+  // chỗ góc bắt đầu cong và dừng thẳng ở đó.
+  function capAt(s, i) { return s.maxH * s.shape[i]; }
+  // Bán kính bo hiệu dụng bị chặn bởi bề ngang/chiều cao thật (pill và
+  // nút bo 999px thành bo tròn theo nửa chiều cao).
+  function surfaceRadii(s) {
+    var r = s.rect;
+    var cap = Math.min(r.width / 2, r.height > 0 ? r.height / 2 : r.width / 2);
+    return { l: Math.min(s.radiusL || 0, cap), r: Math.min(s.radiusR || 0, cap) };
+  }
+  // Khoảng ngang lớp tuyết được phép nằm: lùi vào mỗi đầu đúng một bán
+  // kính bo, tức hai đầu tuyết nằm sát mép góc — ngay điểm mép trên bắt
+  // đầu cong xuống — và không bao giờ tràn ra ngoài khung.
+  function snowSpan(s) {
+    var rad = surfaceRadii(s);
+    // Phan tu tron han (logo, nut tim kiem): ban kinh bang nua be ngang se
+    // lam khoang tuyet co lai thanh mot diem; chan ban kinh rut ngan o 30%
+    // be ngang de tuyet nam tren cung tron mot doan ngan, van khong tran.
+    var capRad = s.rect.width * 0.3;
+    var rl = Math.min(rad.l, capRad), rr = Math.min(rad.r, capRad);
+    return { x0: s.rect.left + rl, x1: s.rect.right - rr, radL: rl, radR: rr };
+  }
+  // shape của bề mặt hộp: 1 (phẳng) hoặc nhiễu nhẹ (thẻ) ở đoạn mép
+  // thẳng, 0 hẳn ở hai đoạn góc đã rút ngắn — ngoài khoảng đó không đọng
+  // tuyết, không có phần thu dần ôm cung bo.
+  function refreshBoxedShape(s) {
+    if (s.kind !== "boxed" || !s.rect) return;
+    var span = snowSpan(s);
+    for (var i = 0; i < SEG; i++) {
+      var x = s.rect.left + (i / (SEG - 1)) * s.rect.width;
+      if (x < span.x0 || x > span.x1) { s.shape[i] = 0; continue; }
+      s.shape[i] = s.flat ? 1
+        : 0.87 + 0.13 * Math.abs(Math.sin(i * 0.34 + s.seed) * 0.6 + Math.sin(i * 0.13 + s.seed * 2) * 0.4);
+    }
+  }
+  // Mở trang và nút Xóa tuyết đều bắt đầu từ 0: không bề mặt nào có tuyết
+  // đọng sẵn, lớp đọng chỉ hình thành dần khi tuyết rơi xuống bồi thêm.
+  function resetLayer(s) {
+    for (var i = 0; i < SEG; i++) {
+      var t = i / (SEG - 1);
+      if (s.kind === "glyph" && s.glyph) {
+        // shape đã bám theo nét chữ trong computeGlyphProfile
+      } else if (s.kind === "boxed") {
+        // Chỉ đọng trên đoạn mép thẳng, hai đầu ngắn lại sát mép góc
+        // (refreshBoxedShape tính lại toàn bộ shape sau vòng lặp này)
+        s.shape[i] = 1;
+      } else {
+        var noise = 0.87 + 0.13 * Math.abs(Math.sin(i * 0.34 + s.seed) * 0.6 + Math.sin(i * 0.13 + s.seed * 2) * 0.4);
+        s.shape[i] = noise;
+      }
+      s.h[i] = 0;
+    }
+    refreshBoxedShape(s);
+    s.mounds = [];
+    s.moundTimer = rand(9, 18);
+  }
+  function makeMound(s, center, width, rate, age, life) {
+    var profile = new Float32Array(SEG);
+    for (var i = 0; i < SEG; i++) {
+      var d = (i / (SEG - 1) - center) / width;
+      profile[i] = Math.exp(-d * d) * s.shape[i];
+    }
+    var p = life > 0 ? age / life : 1;
+    var e = Math.min(clamp(p / 0.25, 0, 1), clamp((1 - p) / 0.25, 0, 1));
+    return { center: center, width: width, rate: rate, age: age, life: life,
+             strength: e * e * (3 - 2 * e), profile: profile };
+  }
+  function spawnMound(s) {
+    if (s.flat || s.mounds.length >= 3) return;
+    s.mounds.push(makeMound(s, rand(0.14, 0.86), rand(0.07, 0.17), rand(0.18, 0.32), 0, rand(38, 65)));
+    logEvent("mound");
+  }
+  function surfaceRect(s) {
+    if (s.kind === "ground") {
+      // Tuyết ở dưới cuối trang: bám mép dưới màn hình, lớp tuyết nhô lên
+      // trên mép đó để lăn/gạt/vón cầu như các bề mặt ban đầu.
+      return { left: 0, right: W, top: H, width: W, height: 0, bottom: H };
+    }
+    if (s.kind === "glyph") {
+      if (s.glyphOff) {
+        var gr = s.el.getBoundingClientRect();
+        return { left: gr.left + s.glyphOff.dx, top: gr.top + s.glyphOff.dy,
+                 right: gr.left + s.glyphOff.dx + s.glyphOff.w,
+                 bottom: gr.top + s.glyphOff.dy + s.glyphOff.h,
+                 width: s.glyphOff.w, height: s.glyphOff.h };
+      }
+      return textRangeRect(s.el);
+    }
+    var r = s.el.getBoundingClientRect();
+    return { left: r.left, right: r.right, top: r.top, width: r.width, height: r.height, bottom: r.bottom };
+  }
+  function updateRects() {
+    surfaces.forEach(function (s, i) {
+      s.maxH = s.baseMaxH * (W < 640 ? 0.85 : 1);
+      s.minSeed = Math.min(MIN_SEED_SNOW, s.maxH * 0.55);
+      s.rect = surfaceRect(s);
+      if (s.kind === "glyph" && s.glyph && Math.abs(s.rect.width - s.glyph.width) > 3) {
+        computeGlyphProfile(s);
+      }
+      var wasVisible = s.visible;
+      s.visible = s.rect.width > 0 && s.rect.height >= 0 && (!s.el || !s.el.hidden) &&
+                  (!s.el || s.el.getClientRects().length > 0);
+      // Bề ngang đổi (resize/xếp lại layout) thì khoảng tuyết rút ngắn ở
+      // hai đầu cũng đổi theo; độ dày hiện có bị chặn lại theo khoảng mới
+      // (ngoài khoảng thì xóa hẳn, bề mặt phẳng thì theo trần mới).
+      refreshBoxedShape(s);
+      if (s.kind === "boxed") {
+        for (var ci = 0; ci < SEG; ci++) {
+          if (s.shape[ci] === 0) s.h[ci] = 0;
+          else if (s.flat) s.h[ci] = Math.min(s.h[ci], capAt(s, ci));
+        }
+      }
+      if (!s.visible && wasVisible) clearSurfaceEntities(i);
+      // Nut tim kiem tron va o tim kiem pill la cung mot "thanh tim kiem":
+      // mo/dong o thi lop tuyet chuyen qua lai, khong bat dau lai tu 0.
+      if (s.label === "search-box" && s.visible !== wasVisible) {
+        var btnSurf = null;
+        surfaces.forEach(function (o) { if (o.label === "search-btn") btnSurf = o; });
+        if (btnSurf) {
+          var srcS = s.visible ? btnSurf : s;
+          var dstS = s.visible ? s : btnSurf;
+          refreshBoxedShape(dstS);
+          for (var qi = 0; qi < SEG; qi++) {
+            dstS.h[qi] = dstS.shape[qi] === 0 ? 0 : Math.min(srcS.h[qi], capAt(dstS, qi));
+          }
+        }
+      }
+    });
+    // Cầu/người tuyết đứng trên vùng tuyết đi theo vùng đó khi cuộn trang
+    balls.forEach(function (b) {
+      if (b.surface >= 0 && (b.state === "rest" || b.state === "roll" || b.state === "push")) {
+        var s = surfaces[b.surface];
+        if (s.visible) { b.x = s.rect.left + b.relX; b.y = restY(s, b.x, b.r); }
+      }
+    });
+  }
+  function clearSurfaceEntities(idx) {
+    balls = balls.filter(function (b) { return b.surface !== idx; });
+    snowmen = snowmen.filter(function (m) { return m.surface !== idx; });
+    if (pushBall && pushBall.surface === idx) pushBall = null;
+  }
+  function layerHAt(s, absX) {
+    var n = clamp((absX - s.rect.left) / Math.max(1, s.rect.width), 0, 1) * (SEG - 1);
+    var i = Math.floor(n), f = n - i;
+    return s.h[i] + (s.h[Math.min(SEG - 1, i + 1)] - s.h[i]) * f;
+  }
+  function glyphPresenceAt(s, absX) {
+    if (s.kind !== "glyph" || !s.glyph) return 1;
+    var n = clamp((absX - s.rect.left) / Math.max(1, s.rect.width), 0, 1) * (SEG - 1);
+    var i = Math.floor(n), f = n - i;
+    return s.glyph.presence[i] + (s.glyph.presence[Math.min(SEG - 1, i + 1)] - s.glyph.presence[i]) * f;
+  }
+  // Mép trên thật của bề mặt tại x: hộp thì là mép trên hộp, chữ thì là
+  // đỉnh nét chữ tại đó (đường bao đã làm mượt cho vật lý).
+  function baseTopAt(s, absX) {
+    if (s.kind !== "glyph" || !s.glyph) return s.rect.top;
+    var n = clamp((absX - s.rect.left) / Math.max(1, s.rect.width), 0, 1) * (SEG - 1);
+    var i = Math.floor(n), f = n - i;
+    var off = s.glyph.topSmooth[i] + (s.glyph.topSmooth[Math.min(SEG - 1, i + 1)] - s.glyph.topSmooth[i]) * f;
+    return s.rect.top + off;
+  }
+  function surfaceYAt(s, absX) { return baseTopAt(s, absX) - layerHAt(s, absX) * 0.6; }
+  function restY(s, absX, r) { return surfaceYAt(s, absX) - r * 0.94; }
+  function avgLayer(s) {
+    var sum = 0; for (var i = 0; i < SEG; i++) sum += s.h[i];
+    return sum / SEG / s.maxH;
+  }
+  function peakLayer(s) {
+    var peak = 0; for (var i = 0; i < SEG; i++) if (s.h[i] > peak) peak = s.h[i];
+    return peak;
+  }
+  function glyphSummary(s) {
+    if (s.kind !== "glyph" || !s.glyph) return null;
+    var present = 0, mn = 1e9, mx = -1e9;
+    for (var i = 0; i < SEG; i++) {
+      if (s.glyph.presence[i] > 0.08) {
+        present++;
+        if (s.glyph.top[i] < mn) mn = s.glyph.top[i];
+        if (s.glyph.top[i] > mx) mx = s.glyph.top[i];
+      }
+    }
+    return { presentSegments: present, topMin: Math.round(mn * 10) / 10, topMax: Math.round(mx * 10) / 10 };
+  }
+  function snowAvg(s, absX, radiusPx) {
+    var sum = 0, n = 5;
+    for (var i = 0; i < n; i++) sum += layerHAt(s, absX - radiusPx + (2 * radiusPx * i) / (n - 1));
+    return sum / n;
+  }
+  function snowMax(s, absX, radiusPx) {
+    var peak = 0, n = 7;
+    for (var i = 0; i < n; i++) peak = Math.max(peak, layerHAt(s, absX - radiusPx + (2 * radiusPx * i) / (n - 1)));
+    return peak;
+  }
+  // Người tuyết bền: mất tuyết dưới chân (gạt, lăn, bốc...) không làm nó
+  // vỡ. Lớp tuyết dưới chân mỏng đi bao nhiêu thì chân người tuyết tạm
+  // "treo" cao hơn bề mặt mới bấy nhiêu (lift), rồi trọng lực kéo cả
+  // người tuyết lún/rơi xuống bề mặt mới, giữ nguyên tầng và ngoại hình.
+  function snowmenOn(s) {
+    return snowmen.filter(function (m) { return m.state === "stand" && surfaces[m.surface] === s; })
+      .map(function (m) { return { m: m, h: layerHAt(s, s.rect.left + m.relX) }; });
+  }
+  function settleSnowmenAfterLayerChange(s, before) {
+    before.forEach(function (entry) {
+      var dh = entry.h - layerHAt(s, s.rect.left + entry.m.relX);
+      // dh > 0: tuyết dưới chân mỏng đi, bề mặt hạ xuống — lift tăng để
+      // người tuyết giữ nguyên vị trí trong khoảnh khắc rồi rơi theo
+      // trọng lực. dh < 0: tuyết bồi thêm dưới chân, lift giảm tương ứng
+      // để người tuyết không bị đội nhảy lên tức thì.
+      if (Math.abs(dh) > 0.01) entry.m.lift = (entry.m.lift || 0) + dh * 0.6;
+    });
+  }
+  function carve(s, absX, radiusPx, depthPx) {
+    var before = snowmenOn(s);
+    var segPx = s.rect.width / (SEG - 1);
+    var center = (absX - s.rect.left) / segPx;
+    var span = Math.ceil(radiusPx / segPx);
+    for (var o = -span; o <= span; o++) {
+      var i = Math.round(center) + o;
+      if (i < 0 || i >= SEG) continue;
+      var fall = Math.max(0, 1 - Math.abs(o * segPx) / radiusPx);
+      s.h[i] = Math.max(0, s.h[i] - depthPx * fall);
+    }
+    settleSnowmenAfterLayerChange(s, before);
+  }
+  function bump(s, absX, amountPx, radiusPx) {
+    var before = snowmenOn(s);
+    var segPx = s.rect.width / (SEG - 1);
+    var center = (absX - s.rect.left) / segPx;
+    var span = Math.ceil(radiusPx / segPx);
+    for (var o = -span; o <= span; o++) {
+      var i = Math.round(center) + o;
+      if (i < 0 || i >= SEG) continue;
+      var fall = Math.max(0, 1 - Math.abs(o * segPx) / radiusPx);
+      s.h[i] += amountPx * fall * fall;
+      // Bề mặt phía trên có trần cứng: tuyết vỡ/văng bồi thêm cũng không
+      // vượt trần và không tạo gò lồi lõm trên lớp phẳng. Hai đoạn góc đã
+      // rút ngắn thì không nhận tuyết bồi thêm.
+      if (s.kind === "boxed" && s.shape[i] === 0) s.h[i] = 0;
+      else if (s.flat) s.h[i] = Math.min(s.h[i], capAt(s, i));
+    }
+    settleSnowmenAfterLayerChange(s, before);
+  }
+  function surfaceAtBand(x, y) {
+    for (var i = 0; i < surfaces.length; i++) {
+      var s = surfaces[i];
+      if (!s.visible) continue;
+      var r = s.rect;
+      var topBand = r.top - Math.max(s.maxH, peakLayer(s)) - 34;
+      var bottomBand = s.kind === "glyph" ? r.bottom + 2 : r.top + 18;
+      var xTol = s.kind === "glyph" ? 4 : 8;
+      if (x >= r.left - xTol && x <= r.right + xTol && y >= topBand && y <= bottomBand) return i;
+    }
+    return -1;
+  }
+
+  /* ================= Tạo thực thể ================= */
+  function makeGrainDots(n) {
+    var dots = [];
+    for (var i = 0; i < n; i++) {
+      var a = rand(0, Math.PI * 2), d = Math.sqrt(Math.random()) * 0.88;
+      dots.push({ a: a, d: d, s: rand(0.05, 0.13), alpha: rand(0.06, 0.2), dark: Math.random() < 0.5 });
+    }
+    return dots;
+  }
+  function newBall(x, y, r, state, surface) {
+    var b = {
+      id: nextId++, x: x, y: y, r: r, vx: 0, vy: 0, rot: rand(0, 6),
+      state: state, surface: surface,
+      relX: surface >= 0 ? x - surfaces[surface].rect.left : 0,
+      rollDist: 0, squash: 0, apexY: y, settle: null, noHover: false, dots: makeGrainDots(26)
+    };
+    balls.push(b);
+    return b;
+  }
+  function removeBall(b) {
+    balls = balls.filter(function (o) { return o !== b; });
+    if (pushBall === b) pushBall = null;
+    if (gesture.ball === b) { gesture.ball = null; gesture.mode = null; }
+  }
+  function startSeedCooldown() { seedCooldownUntil = elapsed + SEED_COOLDOWN; }
+  function setFly(b, vx, vy) {
+    b.state = "fly"; b.surface = -1; b.vx = vx; b.vy = vy;
+    b.apexY = b.y; b.settle = null;
+    if (pushBall === b) { pushBall = null; startSeedCooldown(); }
+  }
+  function spawnParticles(x, y, n, power, type, spreadVx) {
+    for (var i = 0; i < n && particles.length < MAX_PARTICLES; i++) {
+      var a = rand(0, Math.PI * 2), sp = rand(0.25, 1) * power;
+      particles.push({
+        x: x + rand(-6, 6), y: y + rand(-5, 5),
+        vx: Math.cos(a) * sp + (spreadVx || 0), vy: Math.sin(a) * sp - power * 0.35,
+        r: type === "clump" ? rand(1.8, 5.2) : rand(0.7, 2.1),
+        life: rand(0.55, 1.25), maxLife: 1.25, type: type,
+        rot: rand(0, 6), vr: rand(-6, 6)
+      });
+    }
+  }
+  function burstBall(b, power, msg) {
+    spawnParticles(b.x, b.y, Math.round(16 + b.r * 0.9), power || 190, "clump", b.vx * 0.25);
+    spawnParticles(b.x, b.y, Math.round(14 + b.r * 0.7), (power || 190) * 0.8, "powder", b.vx * 0.25);
+    if (b.surface >= 0) bump(surfaces[b.surface], b.x, Math.min(13, b.r * 0.4), b.r * 2.4);
+    if (pushBall === b) startSeedCooldown();
+    removeBall(b);
+    if (msg) setStatus(msg);
+  }
+  function collapseOverRolled(b) {
+    logEvent("overroll");
+    burstBall(b, 120, "Cầu lăn quá lâu, quá lớn nên sụp thành tuyết rồi.");
+  }
+
+  /* ================= Người tuyết ================= */
+  function snowmanGeometry(m) {
+    var s = surfaces[m.surface];
+    var cx = s.rect.left + m.relX;
+    // lift > 0 khi tuyết dưới chân vừa bị gạt/lấy mất: chân còn treo trên
+    // bề mặt mới và đang được trọng lực kéo xuống (xem vòng lặp người tuyết).
+    var baseY = surfaceYAt(s, cx) - (m.lift || 0);
+    var centers = [], y = baseY;
+    for (var i = 0; i < m.tiers.length; i++) {
+      var r = m.tiers[i];
+      var cy = i === 0 ? baseY - r * 0.94 : y - (m.tiers[i - 1] + r) * 0.82;
+      centers.push({ x: cx, y: cy, r: r });
+      y = cy;
+    }
+    return { cx: cx, baseY: baseY, centers: centers, top: centers[centers.length - 1] };
+  }
+  function breakSnowman(m, cause) {
+    var g = snowmanGeometry(m);
+    g.centers.forEach(function (c) {
+      spawnParticles(c.x, c.y, Math.round(14 + c.r * 0.8), 160, "clump", 0);
+      spawnParticles(c.x, c.y, Math.round(12 + c.r * 0.6), 120, "powder", 0);
+    });
+    bump(surfaces[m.surface], g.cx, 13, Math.max(50, m.tiers[0] * 2.6));
+    snowmen = snowmen.filter(function (o) { return o !== m; });
+    logEvent("break");
+    setStatus(cause === "smash" ? "Rơi từ trên cao xuống đập nát người tuyết rồi!" : "Va chạm đủ mạnh! Người tuyết vỡ thành tuyết rồi.");
+  }
+  // Người tuyết chỉ hình thành khi một cầu được đưa đến từ phía trên và
+  // đặt/rơi nhẹ lên khối bên dưới: cầu lún dần vào điểm chạm rồi ổn định
+  // tại đúng vị trí đó, không nhảy vị trí, không tự sinh theo thời gian.
+  function findStackTarget(b) {
+    var best = null, bestScore = 1e9;
+    snowmen.forEach(function (m) {
+      if (m.state !== "stand") return;
+      var g = snowmanGeometry(m);
+      var snapY = g.top.y - (g.top.r + b.r) * 0.82;
+      var dx = Math.abs(b.x - g.cx), dy = b.y - snapY;
+      if (dx < Math.max(36, g.top.r + 16) && dy > -110 && dy < 42) {
+        var score = dx + Math.abs(dy);
+        if (score < bestScore) {
+          bestScore = score;
+          best = { snowman: m, snapX: g.cx, snapY: snapY, topY: g.top.y, topR: g.top.r, surface: m.surface };
+        }
+      }
+    });
+    balls.forEach(function (o) {
+      if (o === b || (o.state !== "rest" && o.state !== "roll")) return;
+      var snapY = o.y - (o.r + b.r) * 0.82;
+      var dx = Math.abs(b.x - o.x), dy = b.y - snapY;
+      if (dx < Math.max(34, o.r + 14) && dy > -110 && dy < 42) {
+        var score = dx + Math.abs(dy);
+        if (score < bestScore) {
+          bestScore = score;
+          best = { ball: o, snapX: o.x, snapY: snapY, topY: o.y, topR: o.r, surface: o.surface };
+        }
+      }
+    });
+    return best;
+  }
+  // Tiếp cận hợp lệ: từ phía trên, thẳng trục tương đối, chạm nhẹ, rơi thấp.
+  function isGentleTopApproach(b, target, vy, vx, drop) {
+    return b.y < target.topY && b.y <= target.snapY + b.r * 0.55 &&
+      Math.abs(b.x - target.snapX) <= Math.max(30, target.topR * 0.72) &&
+      vy <= STACK_MAX_VY && Math.abs(vx) <= STACK_MAX_VX && drop <= SAFE_DROP;
+  }
+  // Rơi từ quá cao / chạm dọc quá mạnh: đập nát khối bên dưới, không xếp được.
+  function isSmashDrop(b, target, vy, drop) {
+    return b.y < target.topY && vy > 0 && (vy > STACK_MAX_VY || drop > SAFE_DROP) &&
+      Math.abs(b.x - target.snapX) <= Math.max(38, target.topR + b.r * 0.6);
+  }
+  function smashTarget(b, target) {
+    logEvent("smash");
+    if (target.snowman) breakSnowman(target.snowman, "smash");
+    else if (target.ball) burstBall(target.ball, 165, null);
+    burstBall(b, 185, "Rơi từ trên cao xuống đập nát khối tuyết bên dưới rồi — muốn xếp thành người tuyết phải đặt nhẹ từ phía trên.");
+  }
+  function beginSettle(b, target) {
+    // Chồng vô hạn tầng: không có giới hạn số tầng, tầng mới nào đặt nhẹ
+    // đúng trục từ trên xuống cũng lún và ổn định như nhau.
+    b.state = "settling"; b.surface = -1; b.vx = 0; b.vy = 0; b.squash = 0.12;
+    b.settle = {
+      snowman: target.snowman || null, base: target.ball || null,
+      fromX: b.x, fromY: b.y, toX: target.snapX, toY: target.snapY,
+      t: 0, dur: 0.4
+    };
+    if (pushBall === b) pushBall = null;
+    if (target.snowman) target.snowman.wobbleV += 1.1;
+    spawnParticles(target.snapX, target.snapY + b.r * 0.72, 7, 52, "powder", 0);
+    logEvent("settle");
+  }
+  function updateSettling(b, dt) {
+    var st = b.settle;
+    if (!st) { setFly(b, 0, 0); return; }
+    st.t += dt;
+    var t = Math.min(st.t, st.dur);
+    // Lò xo tắt dần: cầu lún xuống điểm tựa, nhún nhẹ rồi đứng yên —
+    // chuyển động liên tục từ vị trí chạm, không tốc biến.
+    var s = Math.exp(-7 * t) * (Math.cos(10 * t) + 0.7 * Math.sin(10 * t));
+    b.x = st.toX + (st.fromX - st.toX) * s;
+    b.y = st.toY + (st.fromY - st.toY) * s;
+    b.squash = Math.max(0, Math.sin(Math.min(1, st.t / st.dur) * Math.PI)) * 0.16;
+    if (st.t >= st.dur) finalizeSettle(b);
+  }
+  // Ngoại hình người tuyết: quay MỘT lần khi người tuyết/tầng hình thành
+  // rồi giữ ổn định suốt đời người tuyết đó, không quay lại mỗi khung hình.
+  // Tổ hợp hiếm 0,1% quay trước và ghi đè mọi tỷ lệ thành phần: đúng 1 tay,
+  // 1 mắt, không mũi, khăn đen. Ngoài tổ hợp hiếm: khăn xanh lá 10%, khăn
+  // đen 10% (còn lại đỏ), không mũi 5%, chỉ 1 mắt 1%, có mũ 50% — các tỷ
+  // lệ độc lập, mũ luôn đội ở tầng trên cùng và chuyển lên khi chồng thêm
+  // tầng mà không quay lại.
+  // Đột biến thiếu bộ phận: bất cứ bộ phận nào cũng có thể bị thiếu với
+  // tỷ lệ trong khoảng 1-5%, quay ổn định khi hình thành. Các tỷ lệ riêng
+  // vẫn giữ nguyên và được tính theo tổng thể: mất cả hai mắt 1% (đột biến),
+  // đúng 1 mắt 1%, không mũi 5%, mất khăn 3% (đột biến), khăn xanh lá 10%,
+  // khăn đen 10%, còn lại khăn đỏ, mất miệng 2% (đột biến), có mũ đúng 50%
+  // trong đó 3% thuộc nhóm không mũ là đột biến thiếu mũ. Tổ hợp hiếm
+  // 0,1% ghi đè toàn bộ, không cộng thêm đột biến nào khác.
+  function rollSnowmanLook() {
+    if (Math.random() < 0.001) {
+      return { rare: true, eyeCount: 1, eyeSide: Math.random() < 0.5 ? -1 : 1,
+               nose: false, mouth: true, scarfColor: "black", oneArm: true,
+               armSide: Math.random() < 0.5 ? -1 : 1, hat: false, hatMissing: false };
+    }
+    var eyeRoll = Math.random();
+    var scarfRoll = Math.random();
+    var hatRoll = Math.random();
+    return { rare: false,
+             eyeCount: eyeRoll < 0.01 ? 0 : (eyeRoll < 0.02 ? 1 : 2),
+             eyeSide: Math.random() < 0.5 ? -1 : 1,
+             nose: Math.random() >= 0.05,
+             mouth: Math.random() >= 0.02,
+             scarfColor: scarfRoll < 0.03 ? "none" : (scarfRoll < 0.13 ? "green" : (scarfRoll < 0.23 ? "black" : "red")),
+             oneArm: false, armSide: 1,
+             hat: hatRoll < 0.50, hatMissing: hatRoll >= 0.50 && hatRoll < 0.53 };
+  }
+  // Tay theo tầng (tierIndex tính từ 0 ở tầng đáy): tầng 1 luôn có tay
+  // 100% — không quay, không đột biến thiếu tay. Từ tầng 2 trở lên mỗi
+  // tầng quay riêng, độc lập với mọi tầng khác, 30% giữ tay khi tầng đó
+  // hình thành, kể cả tầng 2 của người tuyết chỉ có đúng 2 tầng và kể cả
+  // tầng trên cùng. Ví dụ người tuyết 4 tầng: tầng 2 và tầng 3 có thể có
+  // tay trong khi tầng 4 không có, hoặc ngược lại. Chồng thêm tầng thì
+  // các tầng cũ giữ nguyên kết quả quay của mình, chỉ tầng mới quay thêm
+  // một lần cho chính nó.
+  function rollTierLook(tierIndex) {
+    // Trong số tầng từ 2 trở lên giữ tay, từng tay vẫn có 3% đột biến bị
+    // thiếu. Từng cúc áo của tầng cũng có 3% đột biến thiếu, còn lại tầng
+    // dưới luôn giữ cúc áo.
+    var isBase = tierIndex === 0;
+    return { arm: isBase || Math.random() < 0.30, armLift: rand(0.45, 0.75),
+             armMissing: isBase ? [false, false]
+                                : [Math.random() < 0.03, Math.random() < 0.03],
+             buttons: [Math.random() >= 0.03, Math.random() >= 0.03] };
+  }
+  function finalizeSettle(b) {
+    var st = b.settle;
+    b.settle = null; b.squash = 0;
+    if (st.snowman) {
+      var m = st.snowman;
+      if (snowmen.indexOf(m) === -1 || m.state !== "stand") { setFly(b, 0, 0); return; }
+      m.tiers.push(b.r);
+      if (!m.tierLooks) m.tierLooks = m.tiers.map(function (_, ti) { return rollTierLook(ti); });
+      else m.tierLooks.push(rollTierLook(m.tiers.length - 1));
+      if (!m.look) m.look = rollSnowmanLook();
+      if (!m.dots) m.dots = [];
+      while (m.dots.length < m.tiers.length) m.dots.push(makeGrainDots(22));
+      m.wobbleV += 1.4;
+      // Mặt/mũi, khăn và mũ chuyển lên tầng mới trên cùng: mờ dần hiện ra
+      // ở vị trí mới; mọi tầng giữ nguyên cúc áo (tầng dưới) và tay theo
+      // kết quả quay độc lập của từng tầng, không tốc biến, không quay lại
+      // ngoại hình.
+      m.face = 0;
+      m.arm = 0.12;
+      if (m.tiers.length >= 3) m.scarf = 0;
+      removeBall(b);
+      logEvent("stack" + m.tiers.length);
+      setStatus("Tầng thứ " + m.tiers.length + " đã ổn định — tháp người tuyết " + m.tiers.length + " tầng. Cứ đặt nhẹ thêm cầu từ trên xuống, chồng vô hạn được.");
+      return;
+    }
+    if (st.base) {
+      var base = st.base;
+      if (balls.indexOf(base) === -1) { setFly(b, 0, 0); return; }
+      var m2 = {
+        id: nextId++, surface: base.surface, relX: base.relX,
+        tiers: [base.r, b.r], look: rollSnowmanLook(),
+        tierLooks: [rollTierLook(0), rollTierLook(1)],
+        wobble: 0, wobbleV: 1.3,
+        state: "stand", t: 0, fallDir: 1, alpha: 1, detail: 0, face: 0, arm: 0, scarf: 0, gazeX: 0, gazeY: 0,
+        lift: 0, fallV: 0, lastSwipeAt: -9,
+        dots: [makeGrainDots(22), makeGrainDots(22)]
+      };
+      snowmen.push(m2);
+      removeBall(base); removeBall(b);
+      logEvent(m2.look.rare ? "rarelook" : "stack2");
+      setStatus(m2.look.rare
+        ? "Tổ hợp hiếm 0,1%! Người tuyết 1 tay, 1 mắt, không mũi, khăn đen. Đặt nhẹ thêm cầu từ trên xuống để chồng cao mãi, vô hạn tầng."
+        : "Hai khối tuyết đã lún và ổn định thành người tuyết 2 tầng. Đặt nhẹ thêm cầu từ trên xuống để chồng cao mãi, vô hạn tầng.");
+    }
+  }
+
+  /* ================= Tuyết rơi ================= */
+  var flakeSprite = document.createElement("canvas");
+  flakeSprite.width = flakeSprite.height = 32;
+  (function () {
+    var g = flakeSprite.getContext("2d");
+    var grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, "rgba(255,255,255,1)");
+    grad.addColorStop(0.45, "rgba(255,255,255,.75)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grad; g.fillRect(0, 0, 32, 32);
+  })();
+  function newFlake(anywhere) {
+    var depth = Math.random();
+    return {
+      x: rand(0, W), y: anywhere ? rand(0, H) : -8,
+      r: 0.38 + depth * 0.95, speed: 11 + depth * 28,
+      drift: rand(0, Math.PI * 2), driftSpeed: rand(0.4, 1.2),
+      alpha: 0.055 + depth * 0.22,
+      wx: 0, wy: 0   // vận tốc gió do chuột thổi, tắt dần về 0
+    };
+  }
+  function seedFlakes() {
+    // Hạt vẫn mảnh/mờ như trước nhưng rơi dày hơn rõ rệt (~3 lần số hạt);
+    // trần 200 hạt sprite nhỏ giữ hiệu năng và không che chữ.
+    // Lúc mở trang màn hình chưa có tuyết: mọi hạt bắt đầu ở phía trên
+    // mép màn hình, so le nhau để rơi vào dần trong vài giây đầu thay vì
+    // rải sẵn khắp trang. Resize sau đó chỉ thêm/bớt hạt cho khớp bề
+    // ngang, hạt đang rơi giữ nguyên vị trí.
+    var count = clamp(Math.round(W / 7.2), 84, 200);
+    if (!flakes.length) {
+      for (var i = 0; i < count; i++) {
+        var f = newFlake(false);
+        f.y = -8 - Math.random() * f.speed * 5;
+        flakes.push(f);
+      }
+      return;
+    }
+    while (flakes.length < count) flakes.push(newFlake(false));
+    if (flakes.length > count) flakes.length = count;
+    flakes.forEach(function (f) { f.x = clamp(f.x, -10, W + 10); });
+  }
+
+
+  /* ================= Cập nhật vật lý ================= */
+  function growBall(b, dist, surface, efficiency) {
+    if (dist <= 0 || !surface) return;
+    b.rollDist += dist;   // lăn trên tuyết mỏng vẫn tính quãng lăn
+    var h = layerHAt(surface, b.x);
+    // Lăn qua là thu tuyết vào cầu nên lớp đọng trên đường lăn mỏng đi rõ
+    // rệt theo quãng lăn và độ dày hiện có — không cần gạt nhanh mới giảm.
+    // Tuyết rơi sau đó mới bồi lại dần (xem vòng lặp đọng tuyết).
+    if (h > 0.25) {
+      var collect = clamp(efficiency / 0.17, 0.65, 1.1);
+      var depth = Math.min(h * 0.82, dist * (0.26 + h * 0.012) * collect);
+      carve(surface, b.x, Math.max(14, b.r * 1.08), depth);
+    }
+    if (h >= 1.4) {   // tuyết quá mỏng thì cầu không lớn thêm được
+      var smallBonus = 1 + Math.max(0, 13 - b.r) / 5;   // cầu nhỏ vón nhanh lúc đầu
+      var swept = dist * Math.min(h, b.r * 1.25);
+      var areaGain = swept * efficiency * smallBonus;
+      b.r = Math.sqrt(b.r * b.r + areaGain / Math.PI);
+    }
+    // Vượt ngưỡng là sụp ngay, không có hoạt ảnh báo trước.
+    if (b.r >= maxBallR() || b.rollDist > rollLimit(b)) collapseOverRolled(b);
+  }
+
+  // Chỉ lớp tuyết dưới đáy/cuối trang (mặt đất) còn mỏng mới mọc nhanh
+  // hơn: hệ số bồi nhân thêm khoảng 1,7 lần khi lớp tuyết tại chỗ đó gần
+  // như chưa có gì, rồi giảm dần theo độ dày (hàm mũ theo tỉ lệ dày/trần
+  // tham chiếu) và gần như tắt hẳn khi tuyết đã dày — lúc đó giữ nguyên
+  // quy luật cũ càng dày tăng càng chậm. Tuyết trên hai thẻ bài học và
+  // tuyết phía trên không dùng hệ số này, giữ nguyên tốc độ hiện tại.
+  // Vì bồi lúc vắng mặt cũng chạy qua accumulateSurfaces nên hệ số này
+  // áp dụng cho cả lúc đang xem lẫn lúc vắng mặt.
+  var THIN_SNOW_BOOST = 1.7;
+  function thinSnowBoost(thicknessRatio) {
+    return 1 + (THIN_SNOW_BOOST - 1) * Math.exp(-Math.max(0, thicknessRatio) / 0.45);
+  }
+
+  // Bồi tuyết đọng trong dt giây theo đúng cơ chế đang xem: bề mặt phía
+  // trên phẳng và dừng ở trần cứng, thẻ/cuối trang dày không trần nhưng
+  // càng dày tăng càng chậm, thỉnh thoảng bồi thành gò ngẫu nhiên.
+  function accumulateSurfaces(dt) {
+    // Bề mặt ban đầu (hai thẻ + cuối trang): dày lên không trần, tốc độ
+    // bồi tỉ lệ nghịch với độ dày hiện có nên càng dày tăng càng chậm
+    // nhưng không bao giờ dừng hẳn; thỉnh thoảng một vùng ngẫu nhiên được
+    // bồi mạnh hơn thành gò cao hơn xung quanh.
+    // Bề mặt phía trên: bồi đều về đúng trần phẳng của nó rồi dừng, không
+    // gò ngẫu nhiên, không lồi lõm; rãnh do lăn/gạt cũng bồi phẳng lại.
+    surfaces.forEach(function (s) {
+      if (!s.visible) return;
+      if (s.flat) {
+        for (var fi = 0; fi < SEG; fi++) {
+          var cap = capAt(s, fi);
+          if (s.h[fi] < cap) {
+            var gap = cap - s.h[fi];
+            s.h[fi] = Math.min(cap, s.h[fi] + dt * accumFactor * (0.16 + 0.85 * gap / Math.max(1, s.maxH)));
+          } else {
+            s.h[fi] = cap;
+          }
+        }
+        return;
+      }
+      s.moundTimer -= dt;
+      if (s.moundTimer <= 0) { spawnMound(s); s.moundTimer = rand(24, 44); }
+      s.mounds = s.mounds.filter(function (m) { return m.age < m.life; });
+      s.mounds.forEach(function (m) {
+        m.age += dt;
+        var p = m.age / m.life;
+        var fadeIn = clamp(p / 0.25, 0, 1), fadeOut = clamp((1 - p) / 0.25, 0, 1);
+        var e = Math.min(fadeIn, fadeOut);
+        m.strength = e * e * (3 - 2 * e);
+      });
+      for (var i = 0; i < SEG; i++) {
+        var moundBoost = 0;
+        for (var mi = 0; mi < s.mounds.length; mi++) {
+          var m = s.mounds[mi];
+          moundBoost += m.strength * m.rate * m.profile[i];
+        }
+        var slowdown = 1 / Math.pow(1 + s.h[i] / (s.maxH * 1.35), 1.25);
+        // Tăng tốc lúc mỏng chỉ cho tuyết cuối trang; thẻ bài học giữ nguyên.
+        var thinBoost = s.kind === "ground" ? thinSnowBoost(s.h[i] / s.maxH) : 1;
+        s.tmp[i] = s.h[i] + dt * accumFactor * (0.24 * s.shape[i] + moundBoost) * slowdown * thinBoost;
+      }
+      for (var j = 0; j < SEG; j++) {
+        var left = s.tmp[Math.max(0, j - 1)], right = s.tmp[Math.min(SEG - 1, j + 1)];
+        s.h[j] = Math.max(0, s.tmp[j] + dt * 0.1 * (left + right - 2 * s.tmp[j]));
+        // Hai đoạn góc đã rút ngắn không đọng tuyết, kể cả tuyết khuếch
+        // tán từ đoạn mép thẳng sang.
+        if (s.kind === "boxed" && s.shape[j] === 0) s.h[j] = 0;
+        // Khe giữa các chữ không có nét để bám: tuyết khuếch tán vào đó tan dần
+        if (s.kind === "glyph" && s.glyph) s.h[j] *= Math.exp(-dt * 1.4 * (1 - clamp(s.glyph.presence[j] * 1.3, 0, 1)));
+      }
+    });
+
+  }
+
+  /* ================= Tuyết vẫn rơi khi vắng mặt =================
+     Trạng thái lớp tuyết (độ dày từng bề mặt, gò, tuổi tuyết, bật/tắt) và
+     mốc thời gian được lưu vào localStorage: lưu định kỳ khi đang xem,
+     khi ẩn tab và khi rời trang. Mở lại trang hoặc hiện lại tab thì tính
+     thời gian đã trôi qua và bồi thêm tuyết tương ứng bằng chính cơ chế
+     accumulateSurfaces, như thể tuyết vẫn rơi trong lúc vắng mặt. Mỗi lần
+     vắng mặt cộng tối đa 20 phút bồi tuyết để lớp thẻ/cuối trang (không
+     trần) không chôn mất cả trang sau một đêm dài; tuyết phía trên vẫn
+     dừng đúng trần phẳng của nó. Lần đầu mở trang chưa có dữ liệu lưu thì
+     không có tuyết đọng sẵn, chỉ ghi mốc bắt đầu rơi. Tắt tuyết thì thời
+     gian vắng mặt không bồi thêm. */
+  var SNOW_STORAGE_KEY = "on-thi-k62n:snow-v1";
+  var MAX_AWAY_CREDIT = 1200;   // giây bồi tuyết tối đa cho mỗi lần vắng mặt
+  var lastPersistAt = 0, persistTimer = 0;
+  var restoredAwaySeconds = 0, awayCreditedSeconds = 0;
+
+  function saveSnowState(preserveTimestamp) {
+    var ts = preserveTimestamp && lastPersistAt ? lastPersistAt : Date.now();
+    lastPersistAt = ts;
+    try {
+      window.localStorage.setItem(SNOW_STORAGE_KEY, JSON.stringify({
+        v: 1, savedAt: ts, snowOn: snowOn,
+        snowAge: Math.round(snowAge * 10) / 10,
+        surfaces: surfaces.map(function (sf) {
+          return { label: sf.label,
+                   h: Array.prototype.map.call(sf.h, function (v) { return Math.round(v * 100) / 100; }),
+                   moundTimer: Math.round(sf.moundTimer * 10) / 10,
+                   mounds: sf.mounds.map(function (m) {
+                     return { center: m.center, width: m.width, rate: m.rate, age: m.age, life: m.life };
+                   }) };
+        })
+      }));
+    } catch (err) { /* storage bị chặn: vẫn cộng được thời gian ẩn tab trong phiên */ }
+  }
+
+  // Bồi tuyết cho khoảng vắng mặt: chạy cơ chế bồi theo từng bước 1-2 giây
+  // (nhịp ban đầu nhanh rồi giảm dần vẫn tính theo tuổi tuyết thật), gò cũ
+  // già đi/tan và gò mới vẫn spawn ngẫu nhiên như lúc đang xem.
+  function accumulateAway(seconds) {
+    if (!snowOn || !(seconds > 0)) return 0;
+    var credited = Math.min(seconds, MAX_AWAY_CREDIT);
+    var remaining = credited;
+    while (remaining > 0) {
+      var step = Math.min(remaining, remaining > 300 ? 2 : 1);
+      snowAge += step;
+      computeSnowTempo();
+      accumulateSurfaces(step);
+      remaining -= step;
+    }
+    if (seconds > credited) { snowAge += seconds - credited; computeSnowTempo(); }
+    awayCreditedSeconds += credited;
+    // Hạt rơi rải lại khắp trang như đã rơi suốt lúc vắng mặt, không đứng
+    // yên ở vị trí cũ.
+    if (seconds > 3) flakes.forEach(function (f) { f.x = rand(0, W); f.y = rand(-20, H); });
+    logEvent("away-snow");
+    return credited;
+  }
+
+  function restoreSnowState() {
+    var data = null;
+    try {
+      var raw = window.localStorage.getItem(SNOW_STORAGE_KEY);
+      if (raw) data = JSON.parse(raw);
+    } catch (err) { data = null; }
+    if (!data || data.v !== 1 || !Array.isArray(data.surfaces)) {
+      // Chưa từng có dữ liệu: mở trang không có tuyết đọng sẵn, chỉ ghi
+      // mốc bắt đầu để lần quay lại sau tuyết đã bồi theo thời gian vắng.
+      saveSnowState();
+      return 0;
+    }
+    if (typeof data.snowOn === "boolean") snowOn = data.snowOn;
+    if (isFinite(data.snowAge)) snowAge = Math.max(0, data.snowAge);
+    computeSnowTempo();
+    data.surfaces.forEach(function (saved) {
+      if (!saved) return;
+      var sf = null;
+      surfaces.forEach(function (o) { if (o.label === saved.label) sf = o; });
+      if (!sf || !Array.isArray(saved.h)) return;
+      for (var i = 0; i < SEG && i < saved.h.length; i++) {
+        var v = parseFloat(saved.h[i]);
+        sf.h[i] = isFinite(v) ? Math.max(0, v) : 0;
+        if (sf.kind === "boxed" && sf.shape[i] === 0) sf.h[i] = 0;
+        else if (sf.flat) sf.h[i] = Math.min(sf.h[i], capAt(sf, i));
+      }
+      if (isFinite(saved.moundTimer)) sf.moundTimer = clamp(saved.moundTimer, 0, 60);
+      sf.mounds = [];
+      if (Array.isArray(saved.mounds) && !sf.flat) {
+        saved.mounds.slice(0, 3).forEach(function (m) {
+          if (m && isFinite(m.center) && isFinite(m.width)) {
+            sf.mounds.push(makeMound(sf, clamp(m.center, 0.05, 0.95), clamp(m.width, 0.03, 0.3),
+                                     clamp(m.rate || 0.25, 0.05, 0.5), clamp(m.age || 0, 0, 120),
+                                     clamp(m.life || 50, 10, 120)));
+          }
+        });
+      }
+    });
+    var away = isFinite(data.savedAt) ? Math.max(0, (Date.now() - data.savedAt) / 1000) : 0;
+    restoredAwaySeconds = away;
+    if (away > 0) accumulateAway(away);
+    saveSnowState();
+    return away;
+  }
+
+  function update(dt) {
+    elapsed += dt;
+    snowAge += dt;
+    computeSnowTempo();   // nhanh hơn lúc đầu, giảm dần về tốc độ thường
+    persistTimer += dt;
+    if (persistTimer >= 2) { persistTimer = 0; saveSnowState(); }
+
+    accumulateSurfaces(dt);
+
+    // Tuyết rơi chạm lớp tuyết thì đọng lại
+    // Gió chuột: hạt gần con trỏ đang di chuyển bị thổi dạt nhẹ theo hướng
+    // chuột (kèm một chút đẩy ra xa con trỏ), vận tốc gió bị chặn trần và
+    // tắt dần nên hạt lắng lại về quỹ đạo rơi bình thường, không bay loạn
+    // và không đụng tới cơ chế lăn/gạt tuyết đọng.
+    var windActive = pointer.has && elapsed - pointer.lastMoveElapsed < 0.14 && pointer.speed > 35;
+    var windVx = windActive ? clamp(pointer.vx, -620, 620) : 0;
+    var windVy = windActive ? clamp(pointer.vy, -420, 420) : 0;
+    for (var k = 0; k < flakes.length; k++) {
+      var f = flakes[k];
+      if (windActive) {
+        var wdx = f.x - pointer.x, wdy = f.y - pointer.y;
+        var wd = Math.hypot(wdx, wdy);
+        if (wd < 125) {
+          var fall = 1 - wd / 125;
+          fall = fall * fall;
+          f.wx += (windVx * 0.85 + (wd > 1 ? wdx / wd * 46 : 0)) * fall * dt * 2.4;
+          f.wy += (windVy * 0.55 + (wd > 1 ? wdy / wd * 30 : 0)) * fall * dt * 2.4;
+        }
+      }
+      var windSpeed = Math.hypot(f.wx, f.wy);
+      if (windSpeed > 150) { f.wx *= 150 / windSpeed; f.wy *= 150 / windSpeed; }
+      var windDecay = Math.exp(-dt * 2.1);
+      f.wx *= windDecay; f.wy *= windDecay;
+      f.drift += f.driftSpeed * dt;
+      // Tốc độ rơi ban đầu nhanh hơn nữa rồi giảm dần (fallFactor từ
+      // 2,15 về 1); gió chuột vẫn cộng riêng như cũ.
+      f.y += (f.speed * fallFactor + f.wy) * dt;
+      f.x += (Math.sin(f.drift) * 10 + f.wx) * dt;
+      if (f.x < -10) f.x = W + 10; else if (f.x > W + 10) f.x = -10;
+      var landed = false;
+      for (var si = 0; si < surfaces.length; si++) {
+        var s = surfaces[si];
+        if (!s.visible || f.x < s.rect.left || f.x > s.rect.right) continue;
+        var sy = surfaceYAt(s, f.x);
+        if (f.y >= sy && f.y <= baseTopAt(s, f.x) + 6 &&
+            (s.kind !== "glyph" || glyphPresenceAt(s, f.x) > 0.08)) {
+          var idx = Math.round((f.x - s.rect.left) / s.rect.width * (SEG - 1));
+          var ci = clamp(idx, 0, SEG - 1);
+          s.h[ci] += 0.17 / Math.pow(1 + s.h[ci] / (s.maxH * 1.8), 1.1);
+          if (s.flat) s.h[ci] = Math.min(s.h[ci], capAt(s, ci));
+          landed = true; break;
+        }
+      }
+      if (landed || f.y > H + 10) flakes[k] = newFlake(false);
+    }
+
+    // Hạt văng
+    for (var j = particles.length - 1; j >= 0; j--) {
+      var p = particles[j];
+      if (p.type === "powder") { p.vx *= (1 - dt * 2.2); p.vy += 380 * dt; }
+      else p.vy += 900 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      p.life -= dt;
+      if (p.type === "clump" && p.vy > 0) {
+        for (var sj = 0; sj < surfaces.length; sj++) {
+          var ss = surfaces[sj];
+          if (!ss.visible || p.x < ss.rect.left || p.x > ss.rect.right) continue;
+          if (p.y >= surfaceYAt(ss, p.x)) {
+            bump(ss, p.x, 0.7, 16);
+            p.life = 0;
+            break;
+          }
+        }
+      }
+      if (p.life <= 0 || p.y > H + 30) particles.splice(j, 1);
+    }
+
+    // Nhấn giữ trên cầu đang lăn mà không kéo: quá một nhịp thì tính là
+    // click bỏ cầu (kéo ngay thì đã cầm cầu trong onPointerMove).
+    if (gesture.mode === "pendingPush") {
+      var pb = gesture.ball;
+      if (!pb || balls.indexOf(pb) === -1 || (pb.state !== "roll" && pb.state !== "rest")) {
+        gesture.mode = null; gesture.ball = null;
+      } else if (elapsed - gesture.pressT > 0.45) {
+        finalizePendingDrop();
+      }
+    }
+
+    // Cầu đang được chuột lăn (hover)
+    if (pushBall && balls.indexOf(pushBall) !== -1) updatePush(dt);
+
+    // Cầu cầm kéo theo chuột
+    if (gesture.mode === "held" && gesture.ball && balls.indexOf(gesture.ball) !== -1) updateHeld(dt);
+
+    // Các cầu còn lại
+    balls.slice().forEach(function (b) {
+      if (balls.indexOf(b) === -1) return;
+      b.squash *= Math.max(0, 1 - dt * 7);
+      if (b.state === "roll") updateRoll(b, dt);
+      else if (b.state === "fly") updateFly(b, dt);
+      else if (b.state === "settling") updateSettling(b, dt);
+      else if (b.state === "rest" || b.state === "push") {
+        var s2 = surfaces[b.surface];
+        if (s2 && s2.visible) { b.y = restY(s2, b.x, b.r); b.relX = b.x - s2.rect.left; }
+      }
+    });
+
+    // Cầu đứng chạm nhau thì đẩy nhẹ
+    for (var a = 0; a < balls.length; a++) {
+      for (var c = a + 1; c < balls.length; c++) {
+        var b1 = balls[a], b2 = balls[c];
+        if (b1.surface < 0 || b1.surface !== b2.surface) continue;
+        if (b1.state === "fly" || b2.state === "fly" || b1.state === "held" || b2.state === "held" || b1.state === "settling" || b2.state === "settling") continue;
+        var dx = b2.x - b1.x, minD = (b1.r + b2.r) * 0.92;
+        if (Math.abs(dx) < minD && Math.abs(dx) > 0.01) {
+          var push = (minD - Math.abs(dx)) / 2 * Math.sign(dx);
+          if (b1.state !== "push") b1.x -= push;
+          if (b2.state !== "push") b2.x += push;
+        }
+      }
+    }
+
+    // Người tuyết lắc / lún xuống khi mất tuyết dưới chân / sụp
+    snowmen.slice().forEach(function (m) {
+      m.wobbleV += (-m.wobble * 70 - m.wobbleV * 6.5) * dt;
+      m.wobble += m.wobbleV * dt;
+      // Mất tuyết dưới chân không phá hủy người tuyết: trọng lực kéo cả
+      // tháp lún/rơi xuống bề mặt mới, chạm xuống thì lắc và tung ít bột
+      // tuyết, các tầng/ngoại hình giữ nguyên. Tuyết bồi thêm dưới chân
+      // (lift âm) thì đẩy người tuyết lên lại một cách mượt.
+      if (m.state === "stand") {
+        if ((m.lift || 0) > 0) {
+          m.fallV = (m.fallV || 0) + 720 * dt;
+          m.lift -= m.fallV * dt;
+          if (m.lift <= 0) {
+            var impact = m.fallV;
+            m.lift = 0; m.fallV = 0;
+            m.wobbleV += clamp(impact / 110, 0.35, 2.1);
+            if (impact > 55) {
+              var gg = snowmanGeometry(m);
+              spawnParticles(gg.cx, gg.baseY - 2, 7, 58, "powder", 0);
+              logEvent("sinkland");
+            }
+          }
+        } else if ((m.lift || 0) < 0) {
+          m.lift = Math.min(0, m.lift + dt * 30);
+          m.fallV = 0;
+        }
+      }
+      // Luôn nhìn theo chuột của người chơi (cảm ứng: điểm chạm gần nhất,
+      // vì pointer giữ nguyên vị trí chạm cuối). Hướng nhìn đuổi theo con
+      // trỏ một cách mượt và bão hòa khi chuột ở xa.
+      if (m.state === "stand" && pointer.has) {
+        var gTop = snowmanGeometry(m).top;
+        var tx = clamp((pointer.x - gTop.x) / 240, -1, 1);
+        var ty = clamp((pointer.y - gTop.y) / 200, -1, 1);
+        var kk = 1 - Math.exp(-dt * 5.5);
+        m.gazeX = (m.gazeX || 0) + (tx - (m.gazeX || 0)) * kk;
+        m.gazeY = (m.gazeY || 0) + (ty - (m.gazeY || 0)) * kk;
+      }
+      // Chi tiết (mặt, tay, khăn) hiện dần khi khối tuyết đã ổn định —
+      // nhanh hơn trước một chút nhưng vẫn mờ dần tự nhiên, không tốc biến.
+      if (m.state === "stand") {
+        var calm = clamp(1 - Math.abs(m.wobble) * 2.4, 0.25, 1);
+        if (m.detail < 1) m.detail = Math.min(1, m.detail + dt * 1.55 * calm);
+        if ((m.face || 0) < 1) m.face = Math.min(1, (m.face || 0) + dt * 1.7 * calm);
+        if ((m.arm || 0) < 1) m.arm = Math.min(1, (m.arm || 0) + dt * 1.9 * calm);
+        if (m.tiers.length >= 3 && m.scarf < 1) m.scarf = Math.min(1, m.scarf + dt * 1.35 * calm);
+      }
+      if (m.state === "collapse") {
+        m.t += dt;
+        if (Math.random() < 0.7) {
+          var g = snowmanGeometry(m);
+          spawnParticles(g.cx + rand(-20, 20), g.baseY - rand(0, 60), 3, 90, "clump", m.fallDir * 40);
+        }
+        if (m.t > 0.8) {
+          bump(surfaces[m.surface], surfaces[m.surface].rect.left + m.relX, 14, Math.max(56, m.tiers[0] * 2.8));
+          snowmen = snowmen.filter(function (o) { return o !== m; });
+        }
+      }
+    });
+  }
+
+  function updatePush(dt) {
+    var b = pushBall, s = surfaces[b.surface];
+    if (!s || !s.visible) { pushBall = null; return; }
+    var desired = pointer.x + pushDir * b.r * 0.62;
+    var vx = clamp((desired - b.x) * 9, -640, 640);
+    // Cầu bám chuột chậm và mượt, không tự chạy nhanh hơn chuột
+    var cap = Math.abs(pointer.vx) * 0.92 + 42;
+    vx = clamp(vx, -cap, cap);
+    var dx = vx * dt;
+    b.x += dx;
+    b.vx = vx; pushVel = vx;
+    b.rot += dx / Math.max(4, b.r);
+    b.y = restY(s, b.x, b.r);
+    b.relX = b.x - s.rect.left;
+    if (Math.abs(dx) > 0.01) growBall(b, Math.abs(dx), s, 0.17);
+    if (balls.indexOf(b) === -1) return; // vừa sụp vì lăn quá nhiều
+    // Mép dẫn không còn tuyết thì không lăn tiếp được nữa: mất kiểm soát,
+    // cầu tự lăn theo quán tính và chỉ nhặt lại được bằng cách kéo.
+    if (snowAvg(s, b.x + pushDir * (b.r + 8), 10) < MIN_ROLL_SNOW &&
+        b.x > s.rect.left + 6 && b.x < s.rect.right - 6) {
+      releasePush(true, "bare");
+      setStatus("Chỗ này hết tuyết đọng nên không lăn tiếp được — cầu đã được thả ra, kéo trực tiếp mới nhặt lại được.");
+      return;
+    }
+    if (checkRollIntoSnowman(b)) return;
+    // Lăn khỏi mép vùng tuyết thì rơi xuống
+    if (b.x < s.rect.left - b.r * 0.25 || b.x > s.rect.right + b.r * 0.25) {
+      setFly(b, b.vx * 0.8, 0);
+      logEvent("rolloff");
+    }
+  }
+
+  function updateHeld(dt) {
+    var b = gesture.ball;
+    var prevX = b.x, prevY = b.y;
+    var k = 1 - Math.exp(-dt * 12);
+    b.x += (pointer.x - b.x) * k;
+    b.y += (pointer.y - b.y) * k;
+    // Kéo dọc lớp tuyết thì cầu lăn và lớn dần như lăn bằng chuột
+    var si = surfaceAtBand(b.x, b.y + b.r * 0.7);
+    if (si >= 0 && Math.abs(pointer.vx) < FAST_SWIPE) {
+      var s = surfaces[si];
+      var ry = restY(s, b.x, b.r);
+      if (Math.abs(b.y - ry) < 34) {
+        b.y += (ry - b.y) * Math.min(1, dt * 10);
+        var dist = Math.abs(b.x - prevX);
+        if (dist > 0.01) {
+          b.rot += (b.x - prevX) / Math.max(4, b.r);
+          growBall(b, dist, s, 0.17);
+          if (balls.indexOf(b) === -1) return;
+        }
+      }
+    }
+    // Không kéo xuyên qua khối tuyết khác: đưa từ trên xuống thì cầu dừng
+    // ở điểm tựa trên đỉnh, chạm từ bên thì trượt quanh bề mặt khối dưới.
+    snowmen.forEach(function (m) {
+      if (m.state !== "stand") return;
+      var g = snowmanGeometry(m);
+      for (var i = g.centers.length - 1; i >= 0; i--) {
+        var c = g.centers[i];
+        var minD = (b.r + c.r) * 0.9;
+        var dx = b.x - c.x, dy = b.y - c.y;
+        var d = Math.hypot(dx, dy);
+        if (d >= minD || d === 0) continue;
+        if (i === g.centers.length - 1 && b.y < c.y && Math.abs(b.x - g.cx) <= Math.max(30, c.r * 0.72)) {
+          var snapY = c.y - (c.r + b.r) * 0.82;
+          if (b.y > snapY) b.y = snapY;
+        } else {
+          b.x = c.x + dx / d * minD;
+          b.y = c.y + dy / d * minD;
+        }
+      }
+    });
+    balls.forEach(function (o) {
+      if (o === b || (o.state !== "rest" && o.state !== "roll")) return;
+      var minD = (b.r + o.r) * 0.9;
+      var dx = b.x - o.x, dy = b.y - o.y;
+      var d = Math.hypot(dx, dy);
+      if (d >= minD || d === 0) return;
+      if (b.y < o.y && Math.abs(b.x - o.x) <= Math.max(30, o.r * 0.72)) {
+        var snapY = o.y - (o.r + b.r) * 0.82;
+        if (b.y > snapY) b.y = snapY;
+      } else {
+        b.x = o.x + dx / d * minD;
+        b.y = o.y + dy / d * minD;
+      }
+    });
+    b.vx = dt > 0 ? (b.x - prevX) / dt : 0;
+    b.vy = dt > 0 ? (b.y - prevY) / dt : 0;
+  }
+
+  // Cầu lăn/đẩy đâm vào người tuyết trên cùng bề mặt
+  function checkRollIntoSnowman(b) {
+    for (var i = 0; i < snowmen.length; i++) {
+      var m = snowmen[i];
+      if (m.state !== "stand" || m.surface !== b.surface) continue;
+      var cx = surfaces[m.surface].rect.left + m.relX;
+      if (Math.abs(b.x - cx) < m.tiers[0] + b.r * 0.72) {
+        if (Math.abs(b.vx) > 400) {
+          breakSnowman(m, "throw");
+          logEvent("shatter");
+          burstBall(b, 165, null);
+        } else {
+          b.x = cx + (b.x < cx ? -1 : 1) * (m.tiers[0] + b.r * 0.72);
+          b.vx = 0;
+          b.state = "rest";
+          if (pushBall === b) pushBall = null;
+          m.wobbleV += 1.8;
+          logEvent("bump");
+          setStatus("Cầu chạm vào người tuyết, nó lắc lư một chút.");
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function updateRoll(b, dt) {
+    var s = surfaces[b.surface];
+    if (!s || !s.visible) { b.state = "fly"; b.surface = -1; return; }
+    var friction = 245;
+    if (Math.abs(b.vx) <= friction * dt) b.vx = 0;
+    else b.vx -= Math.sign(b.vx) * friction * dt;
+    var dx = b.vx * dt;
+    b.x += dx;
+    b.rot += dx / Math.max(4, b.r);
+    b.y = restY(s, b.x, b.r);
+    b.relX = b.x - s.rect.left;
+    if (Math.abs(dx) > 0.01) growBall(b, Math.abs(dx), s, 0.12);
+    if (balls.indexOf(b) === -1) return;
+    if (checkRollIntoSnowman(b)) return;
+    if (b.x < s.rect.left - b.r * 0.25 || b.x > s.rect.right + b.r * 0.25) {
+      setFly(b, b.vx * 0.8, 0);
+    } else if (b.vx === 0) {
+      b.state = "rest";
+    }
+  }
+
+  function landOnSurface(b, si) {
+    var s = surfaces[si];
+    if (b.vy > 640) { // đập mạnh xuống thì vỡ tung ngay, không báo trước
+      b.surface = si;
+      logEvent("shatter");
+      burstBall(b, 185, "Đập mạnh quá, cầu vỡ thành tuyết.");
+      return;
+    }
+    b.surface = si;
+    b.relX = b.x - s.rect.left;
+    b.y = restY(s, b.x, b.r);
+    b.squash = clamp(b.vy / 900, 0.08, 0.42);
+    spawnParticles(b.x, b.y + b.r * 0.8, 6, 55, "powder", b.vx * 0.2);
+    if (b.vy > 260) { setFly(b, b.vx * 0.8, -b.vy * 0.26); }
+    else {
+      b.vy = 0;
+      b.vx *= 0.68;
+      b.state = Math.abs(b.vx) > 20 ? "roll" : "rest";
+      logEvent("land");
+    }
+  }
+
+  function updateFly(b, dt) {
+    b.vy += GRAVITY * dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    if (b.y < b.apexY) b.apexY = b.y;
+    b.rot += b.vx * dt / Math.max(4, b.r);
+    var drop = Math.max(0, b.y - b.apexY);
+    var speed = Math.hypot(b.vx, b.vy);
+
+    // Chạm người tuyết
+    for (var i = 0; i < snowmen.length; i++) {
+      var m = snowmen[i];
+      if (m.state !== "stand") continue;
+      var g = snowmanGeometry(m);
+      var hit = false;
+      for (var t = 0; t < g.centers.length; t++) {
+        var c = g.centers[t];
+        if (Math.hypot(b.x - c.x, b.y - c.y) < (b.r + c.r) * 0.88) { hit = true; break; }
+      }
+      if (!hit) continue;
+      var target = findStackTarget(b);
+      if (target && target.snowman === m) {
+        if (isSmashDrop(b, target, b.vy, drop)) { smashTarget(b, target); return; }
+        if (isGentleTopApproach(b, target, b.vy, b.vx, drop)) { beginSettle(b, target); return; }
+      }
+      if (speed > 470) {
+        breakSnowman(m, "throw");
+        if (speed > 540) { logEvent("shatter"); burstBall(b, 175, null); }
+        else { b.vx *= -0.3; b.vy = -Math.abs(b.vy) * 0.25; b.r *= 0.96; b.apexY = b.y; }
+      } else {
+        // Chạm nhẹ từ bên hoặc lệch trục: trượt/nảy ra, không xếp chồng.
+        var dir = b.x < g.cx ? -1 : 1;
+        b.vx = dir * Math.max(72, Math.abs(b.vx) * 0.4);
+        b.vy = -Math.abs(b.vy) * 0.2;
+        b.apexY = b.y;
+        m.wobbleV += 1.3;
+        logEvent("bump");
+      }
+      return;
+    }
+    // Chạm cầu đang đứng
+    for (var j = 0; j < balls.length; j++) {
+      var o = balls[j];
+      if (o === b || (o.state !== "rest" && o.state !== "roll")) continue;
+      if (Math.hypot(b.x - o.x, b.y - o.y) >= (b.r + o.r) * 0.88) continue;
+      var target2 = findStackTarget(b);
+      if (target2 && target2.ball === o) {
+        if (isSmashDrop(b, target2, b.vy, drop)) { smashTarget(b, target2); return; }
+        if (isGentleTopApproach(b, target2, b.vy, b.vx, drop)) { beginSettle(b, target2); return; }
+      }
+      if (speed > 470) {
+        logEvent("shatter");
+        burstBall(o, 160, null);
+        burstBall(b, 175, "Hai cầu va mạnh quá, vỡ cả hai.");
+      } else {
+        b.vx = (b.x < o.x ? -1 : 1) * Math.max(72, Math.abs(b.vx) * 0.4);
+        b.vy = -Math.abs(b.vy) * 0.25;
+        b.apexY = b.y;
+        o.vx += b.vx * -0.22;
+        if (o.state === "rest" && Math.abs(o.vx) > 20) o.state = "roll";
+      }
+      return;
+    }
+    // Chạm bề mặt đọng tuyết
+    if (b.vy >= 0) {
+      for (var si = 0; si < surfaces.length; si++) {
+        var s = surfaces[si];
+        if (!s.visible || b.x < s.rect.left - 4 || b.x > s.rect.right + 4) continue;
+        var sy = surfaceYAt(s, b.x);
+        if (b.y + b.r * 0.94 >= sy && b.y < baseTopAt(s, b.x) + b.r) { landOnSurface(b, si); return; }
+      }
+    }
+    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.42; }
+    if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * 0.42; }
+    if (b.y - b.r > H + 90) removeBall(b);
+  }
+
+  /* ================= Vẽ ================= */
+  function snowGradient(x, y, r) {
+    var g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.12, x, y, r * 1.05);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.55, "#eef3f9");
+    g.addColorStop(0.85, "#d3deeb");
+    g.addColorStop(1, "#b4c5da");
+    return g;
+  }
+  function drawBallBody(x, y, r, rot, dots, squash) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (squash) ctx.scale(1 + squash * 0.5, 1 - squash * 0.55);
+    ctx.fillStyle = snowGradient(0, 0, r);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    // Hạt tuyết trên bề mặt cầu, quay theo cầu
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+    ctx.rotate(rot);
+    dots.forEach(function (d) {
+      var px = Math.cos(d.a) * d.d * r, py = Math.sin(d.a) * d.d * r;
+      ctx.fillStyle = d.dark ? "rgba(140,162,190," + d.alpha + ")" : "rgba(255,255,255," + (d.alpha + 0.1) + ")";
+      ctx.beginPath(); ctx.arc(px, py, Math.max(0.7, d.s * r), 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+    // Ánh phản chiếu lạnh ở mép dưới
+    ctx.strokeStyle = "rgba(150,178,214,.5)";
+    ctx.lineWidth = Math.max(1, r * 0.07);
+    ctx.beginPath(); ctx.arc(0, 0, r - ctx.lineWidth / 2, Math.PI * 0.18, Math.PI * 0.82); ctx.stroke();
+    ctx.restore();
+  }
+  function drawContactShadow(x, surface, r, lift) {
+    var sy = surfaceYAt(surface, x) + 3;
+    var alpha = clamp(0.34 - lift / 420, 0.05, 0.34);
+    var w = r * clamp(1.05 - lift / 520, 0.45, 1.05);
+    ctx.fillStyle = "rgba(8,14,24," + alpha + ")";
+    ctx.beginPath(); ctx.ellipse(x, sy, w, Math.max(2.5, r * 0.2), 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Tuyết trên chữ logo: từng đoạn bám đúng đỉnh nét chữ tại vị trí đó —
+  // cap nhô lên trên dấu Ô/chấm i, thấp xuống ở thân chữ thấp, khe giữa
+  // các chữ trống. Độ dày cap phẳng theo trần, cap nằm trên mép chữ chứ
+  // không tràn/chảy xuống che phần chữ phía dưới.
+  function drawGlyphLayer(s) {
+    if (!s.visible || !s.glyph) return;
+    var r = s.rect;
+    var segPx = r.width / (SEG - 1);
+    // Cắt cứng theo bề ngang chữ thật: cap ở ký tự đầu/cuối không thò ra
+    // ngoài hai đầu dòng chữ.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(r.left, r.top - s.maxH - 6, r.width, r.height + s.maxH + 8);
+    ctx.clip();
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 0; i < SEG; i++) {
+        var pres = s.glyph.presence[i];
+        var h = s.h[i];
+        if (pres < 0.04 || h < 0.35) continue;
+        var x = r.left + (i / (SEG - 1)) * r.width;
+        var topY = r.top + s.glyph.top[i];
+        var ry = h * 0.55 + 0.8;
+        var cy = topY - ry + 1.2;   // đáy cap chỉ chạm mép trên nét chữ
+        var rx = segPx * 0.85 + 1.6;
+        var alpha = clamp(0.3 + pres, 0, 1) * clamp(h / 2.5, 0.3, 1);
+        if (pass === 0) {
+          ctx.globalAlpha = 0.34 * alpha;
+          ctx.fillStyle = "#7e97b4";
+          ctx.beginPath(); ctx.ellipse(x, cy + 1.5, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.globalAlpha = 0.97 * alpha;
+          ctx.fillStyle = "#eef3f9";
+          ctx.beginPath(); ctx.ellipse(x, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 0.9 * alpha;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.ellipse(x, cy - ry * 0.3, rx * 0.82, ry * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    // Hạt tuyết lấm tấm trên các cap
+    s.grain.forEach(function (d) {
+      var x = r.left + d.n * r.width;
+      if (glyphPresenceAt(s, x) < 0.1) return;
+      var hPx = layerHAt(s, x);
+      if (hPx < 2.5) return;
+      var y = baseTopAt(s, x) - hPx * 0.95 + d.d * hPx * 0.8;
+      ctx.fillStyle = d.dark ? "rgba(138,160,188," + d.a + ")" : "rgba(255,255,255," + (d.a + 0.12) + ")";
+      ctx.beginPath(); ctx.arc(x, y, d.s * 0.8, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  }
+  function drawLayer(s) {
+    if (!s.visible) return;
+    if (peakLayer(s) < 0.3) return;   // chưa đọng thì không vẽ vệt trắng nào
+    if (s.kind === "glyph") { drawGlyphLayer(s); return; }
+    var r = s.rect;
+    // Lớp tuyết chỉ nằm trên đoạn mép thẳng phía trên: hai đầu ngắn lại,
+    // kết thúc thẳng sát chỗ góc bắt đầu cong, không ôm theo cung bo và
+    // không tràn ra ngoài khung. Đáy tuyết là đường thẳng ở mép trên phần
+    // tử; tuyết phía trên chân kết thúc ngay ở mép, thẻ/cuối trang giữ
+    // chân lấn nhẹ như cũ.
+    var span = snowSpan(s);
+    var foot = s.flat ? 0.5 : 4;
+    var baseY = r.top + foot;
+    // Hai đầu cắt thẳng ở đủ độ dày: lấy độ dày của đoạn tuyết trong cùng
+    // thay vì nội suy về 0 ở đoạn góc đã bỏ, nên đầu tuyết không bị vát.
+    var segPx = r.width / (SEG - 1);
+    var firstIdx = clamp(Math.ceil((span.x0 - r.left) / segPx), 0, SEG - 1);
+    var lastIdx = clamp(Math.floor((span.x1 - r.left) / segPx), 0, SEG - 1);
+    function topYAt(x, dy) {
+      var h = x <= r.left + firstIdx * segPx ? s.h[firstIdx]
+            : x >= r.left + lastIdx * segPx ? s.h[lastIdx]
+            : layerHAt(s, x);
+      return r.top - h + dy;
+    }
+    function bottomYAt(x, dy) { return r.top + foot + dy; }
+    function path(dy) {
+      ctx.beginPath();
+      ctx.moveTo(span.x0, topYAt(span.x0, dy));
+      for (var i = 0; i < SEG; i++) {
+        var x = r.left + (i / (SEG - 1)) * r.width;
+        if (x <= span.x0 || x >= span.x1) continue;
+        ctx.lineTo(x, topYAt(x, dy));
+      }
+      ctx.lineTo(span.x1, topYAt(span.x1, dy));
+      ctx.lineTo(span.x1, bottomYAt(span.x1, dy));
+      for (var j = SEG - 1; j >= 0; j--) {
+        var bx = r.left + (j / (SEG - 1)) * r.width;
+        if (bx <= span.x0 || bx >= span.x1) continue;
+        ctx.lineTo(bx, bottomYAt(bx, dy));
+      }
+      ctx.lineTo(span.x0, bottomYAt(span.x0, dy));
+      ctx.closePath();
+    }
+    // Bóng mềm đổ xuống mặt thẻ: cùng hình lớp tuyết đã rút ngắn hai đầu
+    // nên nằm gọn trong khung, không cần clip bo góc (không vẽ cho tuyết
+    // phía trên).
+    if (!s.flat && s.kind === "boxed") {
+      path(5);
+      ctx.fillStyle = "rgba(10,16,26,.28)";
+      ctx.fill();
+    }
+    // Thân lớp tuyết
+    path(0);
+    var grad = ctx.createLinearGradient(0, r.top - s.maxH, 0, baseY);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.45, "#edf2f8");
+    grad.addColorStop(1, "#c2d2e4");
+    ctx.fillStyle = grad;
+    ctx.fill();
+    // Hạt + lấp lánh trong lớp tuyết
+    ctx.save();
+    path(0); ctx.clip();
+    s.grain.forEach(function (d) {
+      var x = span.x0 + d.n * (span.x1 - span.x0);
+      var hPx = layerHAt(s, x);
+      if (hPx < 3) return;
+      var y = r.top - hPx + d.d * (s.flat ? hPx : hPx + 3);
+      ctx.fillStyle = d.dark ? "rgba(138,160,188," + d.a + ")" : "rgba(255,255,255," + (d.a + 0.12) + ")";
+      ctx.beginPath(); ctx.arc(x, y, d.s, 0, Math.PI * 2); ctx.fill();
+    });
+    s.sparkles.forEach(function (sp) {
+      var tw = Math.pow(Math.max(0, Math.sin(elapsed * 2.3 + sp.phase)), 6);
+      if (tw < 0.25) return;
+      var x = span.x0 + sp.n * (span.x1 - span.x0);
+      var hPx = layerHAt(s, x);
+      if (hPx < 4) return;
+      var y = r.top - hPx + 2;
+      ctx.strokeStyle = "rgba(255,255,255," + (tw * 0.95) + ")";
+      ctx.lineWidth = 1.1;
+      var L = 3.2 * tw + 1;
+      ctx.beginPath();
+      ctx.moveTo(x - L, y); ctx.lineTo(x + L, y);
+      ctx.moveTo(x, y - L); ctx.lineTo(x, y + L);
+      ctx.stroke();
+    });
+    ctx.restore();
+    // Đường viền sáng trên đỉnh lớp tuyết, chỉ trong khoảng tuyết đã rút
+    // ngắn ở hai đầu như thân lớp tuyết.
+    ctx.beginPath();
+    ctx.moveTo(span.x0, topYAt(span.x0, 0));
+    for (var i = 0; i < SEG; i++) {
+      var x2 = r.left + (i / (SEG - 1)) * r.width;
+      if (x2 <= span.x0 || x2 >= span.x1) continue;
+      ctx.lineTo(x2, topYAt(x2, 0));
+    }
+    ctx.lineTo(span.x1, topYAt(span.x1, 0));
+    ctx.strokeStyle = "rgba(255,255,255,.85)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+
+  function drawSnowman(m) {
+    var s = surfaces[m.surface];
+    if (!s.visible) return;
+    var g = snowmanGeometry(m);
+    drawContactShadow(g.cx, s, m.tiers[0] * 1.05, Math.max(0, m.lift || 0));
+    ctx.save();
+    var collapseP = m.state === "collapse" ? clamp(m.t / 0.8, 0, 1) : 0;
+    var baseAlpha = 1 - collapseP * 0.85;
+    var detailA = m.detail == null ? 1 : m.detail;
+    ctx.globalAlpha = baseAlpha * detailA;
+    ctx.translate(g.cx, g.baseY);
+    ctx.rotate(m.wobble * 0.055 / Math.sqrt(Math.max(1, m.tiers.length - 1)) + m.fallDir * collapseP * collapseP * 0.85);
+    ctx.translate(-g.cx, -g.baseY + collapseP * 16);
+    // Tay cành cây: tầng 1 luôn có tay; từ tầng 2 trở lên — kể cả tầng
+    // trên cùng — mỗi tầng hiện tay theo đúng kết quả quay độc lập 30%
+    // của riêng tầng đó lúc hình thành, không phụ thuộc tầng khác. Tổ
+    // hợp hiếm ghi đè: đúng 1 tay ở tầng ngay dưới
+    // đầu, các tầng khác không có tay dù kết quả quay của chúng thế nào.
+    var look = m.look || { rare: false, eyeCount: 2, eyeSide: 1, nose: true, mouth: true, scarfColor: "red", oneArm: false, armSide: 1, hat: false };
+    ctx.globalAlpha = baseAlpha * detailA;
+    ctx.strokeStyle = "#5d4028";
+    ctx.lineWidth = 2.6; ctx.lineCap = "round";
+    function drawArm(c, side, lift) {
+      var ax = c.r * 0.82, ay = c.y - c.r * 0.15;
+      ctx.beginPath();
+      ctx.moveTo(g.cx + side * ax, ay);
+      ctx.lineTo(g.cx + side * (ax + c.r * 0.85), ay - c.r * lift);
+      ctx.moveTo(g.cx + side * (ax + c.r * 0.55), ay - c.r * lift * 0.68);
+      ctx.lineTo(g.cx + side * (ax + c.r * 0.74), ay - c.r * (lift + 0.34));
+      ctx.stroke();
+    }
+    if (look.rare) {
+      var rareTier = g.centers[Math.max(0, g.centers.length - 2)];
+      drawArm(rareTier, look.armSide, 0.6);
+    } else {
+      for (var ai = 0; ai < g.centers.length; ai++) {
+        var tl = m.tierLooks && m.tierLooks[ai];
+        if (tl && tl.arm) {
+          if (!tl.armMissing || !tl.armMissing[0]) drawArm(g.centers[ai], -1, tl.armLift);
+          if (!tl.armMissing || !tl.armMissing[1]) drawArm(g.centers[ai], 1, Math.max(0.35, tl.armLift - 0.07));
+        }
+      }
+    }
+    ctx.globalAlpha = baseAlpha;
+    // Đầu hơi nghiêng/dịch theo hướng nhìn vào chuột
+    var gx = m.gazeX || 0, gy = m.gazeY || 0;
+    var top0 = g.top;
+    var headOffX = gx * Math.min(5, top0.r * 0.1);
+    var headOffY = gy * Math.min(3, top0.r * 0.06);
+    // Các tầng cầu
+    for (var i = 0; i < g.centers.length; i++) {
+      var c = g.centers[i];
+      var sink = collapseP * i * 13;
+      var isTop = i === g.centers.length - 1;
+      drawBallBody(c.x + m.fallDir * collapseP * i * 9 + (isTop ? headOffX : 0), c.y + sink + (isTop ? headOffY : 0), c.r * (1 - collapseP * 0.12), i * 1.7, m.dots[i] || m.dots[0], collapseP * 0.3);
+    }
+    var top = g.top;
+    // Khăn quàng từ 3 tầng (tổ hợp hiếm có khăn đen ngay từ 2 tầng), màu
+    // theo kết quả quay lúc hình thành: xanh lá 10%, đen 10%, còn lại đỏ.
+    ctx.globalAlpha = baseAlpha * detailA * (m.scarf == null ? 1 : m.scarf);
+    if ((m.tiers.length >= 3 || look.rare) && look.scarfColor !== "none") {
+      ctx.fillStyle = look.scarfColor === "green" ? "#2e8b57" : (look.scarfColor === "black" ? "#171a20" : "#c8433c");
+      var neckY = top.y + top.r * 0.78;
+      ctx.beginPath();
+      ctx.ellipse(g.cx, neckY, top.r * 0.92, top.r * 0.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(g.cx + top.r * 0.34, neckY, top.r * 0.34, top.r * 0.95);
+    }
+    // Mặt: mắt, mũi cà rốt, miệng cười — chỉ ở tầng trên cùng, hiện dần
+    // theo độ ổn định sau mỗi lần chồng thêm tầng và
+    // luôn hướng theo chuột: cả khuôn mặt dịch về phía con trỏ, mũi cà rốt
+    // xoay theo hướng nhìn (chuột ở giữa thì mũi hướng ra phía người xem).
+    ctx.globalAlpha = baseAlpha * detailA * (m.face == null ? 1 : m.face);
+    var faceX = g.cx + headOffX + gx * top.r * 0.15;
+    var faceY = top.y + headOffY + gy * top.r * 0.1;
+    ctx.fillStyle = "#14181f";
+    var eyeR = Math.max(1.5, top.r * 0.075);
+    var eyeSides = look.eyeCount === 0 ? [] : (look.eyeCount === 1 ? [look.eyeSide] : [-1, 1]);
+    eyeSides.forEach(function (side) {
+      ctx.beginPath(); ctx.arc(faceX + side * top.r * 0.34, faceY - top.r * 0.18, eyeR, 0, Math.PI * 2); ctx.fill();
+    });
+    // Điểm sáng trong mắt cũng lệch theo hướng nhìn
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    var hlR = Math.max(0.6, eyeR * 0.34);
+    eyeSides.forEach(function (side) {
+      ctx.beginPath(); ctx.arc(faceX + side * top.r * 0.34 + gx * eyeR * 0.45, faceY - top.r * 0.18 + gy * eyeR * 0.45, hlR, 0, Math.PI * 2); ctx.fill();
+    });
+    if (look.nose) {
+      ctx.fillStyle = "#e07b2a";
+      var noseBaseX = faceX, noseBaseY = faceY + top.r * 0.16;
+      var noseTipX = g.cx + headOffX + gx * top.r * 0.95;
+      var noseTipY = noseBaseY + gy * top.r * 0.34;
+      ctx.beginPath();
+      ctx.moveTo(noseBaseX, noseBaseY - top.r * 0.13);
+      ctx.lineTo(noseTipX, noseTipY);
+      ctx.lineTo(noseBaseX, noseBaseY + top.r * 0.13);
+      ctx.closePath(); ctx.fill();
+    }
+    if (look.mouth !== false) {
+      ctx.strokeStyle = "#14181f";
+      ctx.lineWidth = Math.max(1.2, top.r * 0.06);
+      ctx.beginPath();
+      ctx.arc(faceX, faceY + top.r * 0.28, top.r * 0.42, Math.PI * 0.25, Math.PI * 0.72);
+      ctx.stroke();
+    }
+    // Mũ chóp (50% lúc hình thành): luôn đội ở tầng trên cùng nên chồng
+    // thêm tầng là mũ tự chuyển lên tầng mới, hiện dần cùng khuôn mặt;
+    // mũ hơi nghiêng theo hướng nhìn cho tự nhiên.
+    if (look.hat) {
+      ctx.save();
+      ctx.translate(g.cx + headOffX, top.y + headOffY - top.r * 0.8);
+      ctx.rotate(gx * 0.07 - 0.04);
+      var brimW = top.r * 0.82, crownW = top.r * 0.54, crownH = top.r * 0.92;
+      ctx.fillStyle = "#1b1f27";
+      ctx.beginPath();
+      ctx.moveTo(-crownW, 0);
+      ctx.lineTo(-crownW * 0.92, -crownH);
+      ctx.quadraticCurveTo(0, -crownH - top.r * 0.14, crownW * 0.92, -crownH);
+      ctx.lineTo(crownW, 0);
+      ctx.closePath(); ctx.fill();
+      // Đai mũ đỏ sẫm và vệt sáng dọc thân mũ
+      ctx.fillStyle = "#8e2f2c";
+      ctx.fillRect(-crownW * 0.99, -top.r * 0.22, crownW * 1.98, top.r * 0.2);
+      ctx.fillStyle = "rgba(255,255,255,.14)";
+      ctx.fillRect(-crownW * 0.62, -crownH * 0.94, crownW * 0.3, crownH * 0.9);
+      // Vành mũ
+      ctx.fillStyle = "#232833";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, brimW, top.r * 0.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // Cúc áo: mọi tầng dưới đều giữ cúc áo, chồng cao bao nhiêu cũng vậy
+    ctx.globalAlpha = baseAlpha * detailA;
+    ctx.fillStyle = "#2a3140";
+    for (var bi = 0; bi < g.centers.length - 1; bi++) {
+      var bc = g.centers[bi];
+      var sinkB = collapseP * bi * 13;
+      var btns = (!look.rare && m.tierLooks && m.tierLooks[bi] && m.tierLooks[bi].buttons) || [true, true];
+      if (btns[0]) { ctx.beginPath(); ctx.arc(g.cx, bc.y + sinkB - bc.r * 0.28, Math.max(1.6, bc.r * 0.07), 0, Math.PI * 2); ctx.fill(); }
+      if (btns[1]) { ctx.beginPath(); ctx.arc(g.cx, bc.y + sinkB + bc.r * 0.18, Math.max(1.6, bc.r * 0.07), 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    surfaces.forEach(drawLayer);
+    snowmen.forEach(drawSnowman);
+
+    // Bóng cầu
+    balls.forEach(function (b) {
+      if (b.surface >= 0 && surfaces[b.surface].visible) drawContactShadow(b.x, surfaces[b.surface], b.r, 0);
+      else {
+        // Bóng rơi xuống bề mặt gần nhất phía dưới
+        var best = null, bestDy = 1e9;
+        surfaces.forEach(function (s) {
+          if (!s.visible || b.x < s.rect.left || b.x > s.rect.right) return;
+          var dy = surfaceYAt(s, b.x) - (b.y + b.r);
+          if (dy > -10 && dy < bestDy) { bestDy = dy; best = s; }
+        });
+        if (best) drawContactShadow(b.x, best, b.r, Math.max(0, bestDy));
+      }
+    });
+
+    balls.forEach(function (b) {
+      drawBallBody(b.x, b.y, b.r, b.rot, b.dots, b.squash);
+    });
+
+    // Hạt văng
+    particles.forEach(function (p) {
+      var a = clamp(p.life / p.maxLife, 0, 1);
+      if (p.type === "powder") {
+        ctx.globalAlpha = a * 0.75;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.globalAlpha = a;
+        ctx.save();
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = snowGradient(0, 0, p.r * 1.6);
+        ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.r * 0.62, p.r * 0.3, p.r * 0.62, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-p.r * 0.55, p.r * 0.38, p.r * 0.55, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    });
+    ctx.globalAlpha = 1;
+
+    // Tuyết rơi phía trước, mờ nhẹ để không che chữ
+    flakes.forEach(function (f) {
+      ctx.globalAlpha = f.alpha;
+      var size = f.r * 3.4;
+      ctx.drawImage(flakeSprite, f.x - size / 2, f.y - size / 2, size, size);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  /* ================= Vòng lặp ================= */
+  function frame(now) {
+    rafId = requestAnimationFrame(frame);
+    var dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+    lastTime = now;
+    updateRects();
+    update(dt);
+    draw();
+  }
+  function startLoop() {
+    if (rafId !== null || !snowOn || document.hidden || loaderWait || destroyed) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+  function stopLoop(clear) {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+    if (clear) ctx.clearRect(0, 0, W, H);
+  }
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    surfaces.forEach(function (s) {
+      if (s.el && s.kind === "boxed") {
+        var cs = window.getComputedStyle(s.el);
+        s.radiusL = parseFloat(cs.borderTopLeftRadius) || 0;
+        s.radiusR = parseFloat(cs.borderTopRightRadius) || 0;
+      }
+      if (s.kind === "glyph") computeGlyphProfile(s);
+    });
+    updateRects();
+    seedFlakes();
+  }
+
+  /* ================= Tương tác chuột / cảm ứng ================= */
+  function isInteractiveTarget(e) {
+    return e.target && e.target.closest &&
+      e.target.closest("button, input, a, textarea, select, summary, .overlay, .mutation-panel");
+  }
+  function settingsOpen() {
+    return !!(settingsOverlay && settingsOverlay.classList.contains("open"));
+  }
+  function trackPointer(e) {
+    var t = e.timeStamp || performance.now();
+    var x = e.clientX, y = e.clientY;
+    if (pointer.has && t > pointer.lastT) {
+      var dt = Math.max(4, t - pointer.lastT) / 1000;
+      var ivx = (x - pointer.x) / dt, ivy = (y - pointer.y) / dt;
+      pointer.vx = pointer.vx * 0.45 + ivx * 0.55;
+      pointer.vy = pointer.vy * 0.45 + ivy * 0.55;
+    }
+    var dx = pointer.has ? x - pointer.x : 0;
+    var dy = pointer.has ? y - pointer.y : 0;
+    pointer.x = x; pointer.y = y; pointer.lastT = t; pointer.has = true;
+    pointer.speed = Math.hypot(pointer.vx, pointer.vy);
+    return { dx: dx, dy: dy };
+  }
+  function releasePush(withInertia, mode) {
+    if (!pushBall) return;
+    var b = pushBall;
+    pushBall = null;
+    reverseAccum = 0;
+    startSeedCooldown();
+    if (balls.indexOf(b) === -1) return;
+    // Bỏ cầu ngay tại vị trí hiện tại với quán tính nhẹ theo hướng lăn
+    b.vx = withInertia ? pushVel * 0.62 : pushVel * 0.4;
+    b.state = Math.abs(b.vx) > 20 ? "roll" : "rest";
+    if (mode === "click" || mode === "reverse" || mode === "bare") {
+      // Mất kiểm soát theo các cách này thì di chuột qua không tự nhặt lại
+      // nữa; muốn nhặt lại phải nhấn giữ và kéo trực tiếp cục tuyết này.
+      b.noHover = true;
+      dropSuppress = { x: pointer.x, y: pointer.y };
+      seedAccum = 0;
+      logEvent(mode + "drop");
+      if (mode === "click") {
+        setStatus("Đã bỏ cục tuyết ra. Di chuột qua sẽ không tự nhặt lại — muốn nhặt lại, nhấn giữ và kéo trực tiếp cục tuyết đó.");
+      }
+    } else {
+      logEvent("release");
+    }
+  }
+  function finalizePendingDrop() {
+    var b = gesture.ball;
+    gesture.mode = null; gesture.ball = null;
+    startSeedCooldown();
+    seedAccum = 0;
+    if (b && balls.indexOf(b) !== -1) {
+      b.noHover = true;
+      dropSuppress = { x: pointer.x, y: pointer.y };
+      logEvent("clickdrop");
+      setStatus("Đã bỏ cục tuyết ra. Di chuột qua sẽ không tự nhặt lại — muốn nhặt lại, nhấn giữ và kéo trực tiếp cục tuyết đó.");
+    }
+  }
+  function swipeScrape(si, x, y) {
+    var s = surfaces[si];
+    var now = performance.now();
+    if (layerHAt(s, x) >= 0.8) {
+      carve(s, x, 36, Math.min(layerHAt(s, x), 7 + pointer.speed / 220));
+    }
+    if (layerHAt(s, x) >= 0.8 && now - lastSwipeAt > 24) {
+      lastSwipeAt = now;
+      spawnParticles(x, surfaceYAt(s, x) - 4, 9, 105, "powder", pointer.vx * 0.3);
+      spawnParticles(x, surfaceYAt(s, x) - 2, 4, 85, "clump", pointer.vx * 0.27);
+    }
+    if (!swipeScrape.logged || now - swipeScrape.logged > 900) {
+      swipeScrape.logged = now;
+      logEvent("swipe");
+    }
+    // Gạt trúng cầu thì hất đi. Gạt tuyết nền dưới chân người tuyết KHÔNG
+    // phải phá hủy: lớp tuyết bị carve ở trên đã ghi lift, trọng lực sẽ
+    // kéo người tuyết lún xuống bề mặt mới, giữ nguyên tầng/ngoại hình.
+    // Người tuyết chỉ vỡ khi ném trúng đủ mạnh, cầu lăn đâm đủ nhanh hoặc
+    // rơi/va chạm từ quá cao xuống.
+    balls.slice().forEach(function (b) {
+      if (b.state === "held" || b.state === "fly" || b.state === "settling") return;
+      if (Math.hypot(x - b.x, y - b.y) < b.r + 30) {
+        setFly(b, pointer.vx * 0.5, -90);
+        spawnParticles(b.x, b.y, 10, 100, "powder", pointer.vx * 0.22);
+        logEvent("knock");
+      }
+    });
+    snowmen.slice().forEach(function (m) {
+      if (m.state !== "stand" || m.surface !== si) return;
+      var g = snowmanGeometry(m);
+      if (Math.abs(x - g.cx) < m.tiers[0] + 30 && elapsed - (m.lastSwipeAt || -9) > 0.4) {
+        m.lastSwipeAt = elapsed;
+        m.wobbleV += clamp(pointer.vx / 300, -2.2, 2.2);
+        spawnParticles(g.cx, g.baseY - 3, 6, 70, "powder", pointer.vx * 0.18);
+        logEvent("swipe-sink");
+        setStatus("Gạt mất tuyết dưới chân chỉ làm người tuyết lún xuống bề mặt mới, không vỡ — muốn phá phải ném trúng đủ mạnh hoặc thả rơi từ trên cao xuống.");
+      }
+    });
+  }
+
+  function onPointerMove(e) {
+    if (!snowOn || destroyed || settingsOpen()) return;
+    var move = trackPointer(e);
+    pointer.lastMoveElapsed = elapsed;
+    pointer.type = e.pointerType || "mouse";
+
+    if (gesture.mode === "held" && gesture.ball) {
+      gesture.samples.push({ x: pointer.x, y: pointer.y, t: e.timeStamp || performance.now() });
+      if (gesture.samples.length > 14) gesture.samples.shift();
+      return;
+    }
+    if (gesture.mode === "pendingPush" && gesture.ball) {
+      gesture.samples.push({ x: pointer.x, y: pointer.y, t: e.timeStamp || performance.now() });
+      if (gesture.samples.length > 14) gesture.samples.shift();
+      // Đang lăn đúng chiều mà nhấn giữ kéo: cầm cầu ngay lập tức.
+      if (Math.hypot(pointer.x - gesture.pressX, pointer.y - gesture.pressY) > 7 &&
+          balls.indexOf(gesture.ball) !== -1 &&
+          (gesture.ball.state === "roll" || gesture.ball.state === "rest")) {
+        var gb = gesture.ball;
+        gb.noHover = false;
+        dropSuppress = null;
+        gb.state = "held"; gb.surface = -1; gb.vx = 0; gb.vy = 0;
+        gesture.mode = "held";
+        document.body.classList.add("snow-dragging");
+        logEvent("grab");
+      }
+      return;
+    }
+    if (pointer.down) return;
+    if (pointer.type === "touch") return;
+
+    var si = surfaceAtBand(pointer.x, pointer.y);
+    document.body.classList.toggle("snow-hover", si >= 0 || !!pushBall);
+
+    // Chuột nhảy vị trí xa mà tốc độ thấp (vừa vào lại cửa sổ, đổi điểm
+    // chạm): không tính quãng nhảy đó vào vón cầu hay đảo hướng.
+    if (Math.hypot(move.dx, move.dy) > 90 && pointer.speed < FAST_SWIPE) {
+      seedAccum = 0; reverseAccum = 0;
+      if (pushBall) releasePush(false);
+      return;
+    }
+
+    // Gạt quá nhanh: quét tuyết văng, không vón cầu
+    if (pointer.speed >= FAST_SWIPE) {
+      if (pushBall) releasePush(true);
+      seedAccum = 0;
+      if (si >= 0) swipeScrape(si, pointer.x, pointer.y);
+      return;
+    }
+    // Chà nhẹ trên chữ logo cũng làm mỏng cap tuyết bám mép chữ
+    if (!pushBall && si >= 0 && surfaces[si].kind === "glyph" && Math.abs(pointer.vx) <= 45) {
+      carve(surfaces[si], pointer.x, 17, clamp(Math.hypot(move.dx, move.dy) * 0.05, 0, 0.4));
+    }
+
+    if (pushBall) {
+      // Chỉ cần di nhẹ ngược hướng lăn (vài px tích lũy, hoặc vận tốc ngược
+      // nhỏ) là mất kiểm soát ngay; sau đó chỉ kéo trực tiếp mới nhặt lại.
+      if (move.dx * pushDir < 0) reverseAccum += -move.dx * pushDir;
+      else reverseAccum = Math.max(0, reverseAccum - Math.abs(move.dx) * 0.6);
+      if (reverseAccum >= 3.5 || pointer.vx * pushDir < -30) {
+        releasePush(true, "reverse");
+        setStatus("Di ngược hướng lăn — đã mất kiểm soát cầu, nó tự lăn theo quán tính. Muốn nhặt lại phải nhấn giữ và kéo trực tiếp cục tuyết.");
+        seedAccum = 0;
+        return;
+      }
+      if (Math.abs(pointer.vx) > 40) pushDir = Math.sign(pointer.vx);
+      var far = Math.hypot(pointer.x - pushBall.x, pointer.y - pushBall.y) > pushBall.r + 72;
+      if (far || si === -1 && pointer.y < surfaces[pushBall.surface].rect.top - 110) {
+        releasePush(false);
+      }
+      return;
+    }
+
+    if (si < 0) { seedAccum = 0; seedSurface = -1; dropSuppress = null; return; }
+    var s = surfaces[si];
+
+    // Vừa click-thả cầu: chưa vón/nhặt cầu mới ngay quanh điểm thả, để
+    // chuột đi tiếp qua cục vừa bỏ không vô tình tạo hay nhặt lại cầu.
+    if (dropSuppress) {
+      if (Math.hypot(pointer.x - dropSuppress.x, pointer.y - dropSuppress.y) < 140) {
+        seedAccum = 0;
+        return;
+      }
+      dropSuppress = null;
+    }
+
+    // Di chuột chậm chạm vào cầu đang đứng: lăn tiếp cầu đó — trừ cầu đã
+    // bỏ bằng click, cầu đó chỉ nhặt lại được bằng cách kéo trực tiếp.
+    for (var i = balls.length - 1; i >= 0; i--) {
+      var b = balls[i];
+      if (b.noHover) continue;
+      if (b.surface !== si || (b.state !== "rest" && b.state !== "roll")) continue;
+      // Không có đủ tuyết quanh cầu thì không lăn được; cầu đang lăn một
+      // chiều mà chuột đi ngược chiều đó cũng không giành kiểm soát.
+      if (snowMax(s, b.x, b.r + 18) < s.minSeed) continue;
+      if (b.state === "roll" && Math.abs(b.vx) > 40 && Math.sign(pointer.vx) !== Math.sign(b.vx)) continue;
+      if (Math.hypot(pointer.x - b.x, pointer.y - b.y) < b.r + 20 && Math.abs(pointer.vx) > 30) {
+        pushBall = b; b.state = "push";
+        pushDir = Math.sign(pointer.vx) || 1;
+        pushVel = b.vx;
+        reverseAccum = 0;
+        logEvent("engage");
+        return;
+      }
+    }
+
+    // Di qua cục tuyết đã bỏ bằng click thì không vón cầu mới đè lên nó
+    for (var nb2 = 0; nb2 < balls.length; nb2++) {
+      var dropped = balls[nb2];
+      if (dropped.noHover && dropped.surface === si &&
+          Math.hypot(pointer.x - dropped.x, pointer.y - dropped.y) < dropped.r + 52) {
+        seedAccum = 0;
+        return;
+      }
+    }
+
+    // Vừa thả cầu: một nhịp trễ nhỏ trước khi vón được cầu mới.
+    if (elapsed < seedCooldownUntil) { seedAccum = 0; return; }
+
+    // Không đủ tuyết đọng tại vị trí chuột thì tuyệt đối không vón cầu.
+    if (snowAvg(s, pointer.x, 18) < s.minSeed || layerHAt(s, pointer.x) < 1.2) {
+      seedAccum = 0;
+      if (Math.abs(pointer.vx) > 45 && elapsed - lastBareAt > 2.5) {
+        lastBareAt = elapsed;
+        logEvent("bare");
+        setStatus("Chỗ này không còn đủ tuyết đọng nên không vón được cầu — chờ tuyết bồi lại hoặc di sang chỗ dày hơn.");
+      }
+      return;
+    }
+
+    // Di chuột chậm trên lớp tuyết: tuyết vón cục thành cầu ngay tại chuột
+    if (Math.abs(pointer.vx) > 45 && balls.length < MAX_BALLS) {
+      if (seedSurface !== si) { seedSurface = si; seedAccum = 0; }
+      seedAccum += Math.abs(move.dx);
+      carve(s, pointer.x, 15, 0.7);
+      if (seedAccum > 16) {
+        var nb = newBall(pointer.x, restY(s, pointer.x, 5), 5, "push", si);
+        pushBall = nb;
+        pushDir = Math.sign(pointer.vx) || 1;
+        pushVel = pointer.vx;
+        reverseAccum = 0;
+        seedAccum = 0;
+        logEvent("seed");
+        spawnParticles(pointer.x, surfaceYAt(s, pointer.x) - 3, 5, 60, "powder", pointer.vx * 0.2);
+      }
+    } else {
+      seedAccum = Math.max(0, seedAccum - Math.abs(move.dx));
+    }
+  }
+
+  function onPointerDown(e) {
+    if (!snowOn || destroyed || settingsOpen()) return;
+    // Nút/ô nhập bấm/gõ bình thường; tuyết phía trên chỉ nằm trên mép trên
+    // của chúng, không tràn xuống che chữ bên trong.
+    if (isInteractiveTarget(e)) return;
+    trackPointer(e);
+    pointer.type = e.pointerType || "mouse";
+    // Chỉ chuột trái (cảm ứng luôn là chạm): chuột phải/giữa không cầm tuyết
+    if (pointer.type !== "touch" && typeof e.button === "number" && e.button !== 0) return;
+    pointer.down = true;
+    gesture.samples = [{ x: pointer.x, y: pointer.y, t: e.timeStamp || performance.now() }];
+
+    // Đang lăn đúng chiều mà nhấn chuột trái ngay trên cầu: chưa quyết
+    // định — kéo ngay thì cầm cầu, thả nhanh (click) hoặc giữ yên một nhịp
+    // thì bỏ cầu tại chỗ. Nhấn xa cầu thì bỏ cầu ngay như trước.
+    if (pushBall && pointer.type !== "touch") {
+      var pb2 = pushBall;
+      if (Math.hypot(pointer.x - pb2.x, pointer.y - pb2.y) <= pb2.r + 22) {
+        pushBall = null;
+        reverseAccum = 0;
+        pb2.vx = pushVel * 0.62;
+        pb2.state = Math.abs(pb2.vx) > 20 ? "roll" : "rest";
+        gesture.mode = "pendingPush"; gesture.ball = pb2;
+        gesture.pressX = pointer.x; gesture.pressY = pointer.y; gesture.pressT = elapsed;
+      } else {
+        releasePush(true, "click");
+        gesture.mode = null; gesture.ball = null;
+      }
+      e.preventDefault(); suppressClick();
+      return;
+    }
+
+    // Nhấc tầng trên cùng của người tuyết
+    for (var i = snowmen.length - 1; i >= 0; i--) {
+      var m = snowmen[i];
+      if (m.state !== "stand") continue;
+      var g = snowmanGeometry(m);
+      if (Math.hypot(pointer.x - g.top.x, pointer.y - g.top.y) < g.top.r + 16) {
+        var r = m.tiers.pop();
+        if (m.tierLooks) m.tierLooks.pop();
+        var lifted = newBall(g.top.x, g.top.y, r, "held", -1);
+        if (m.tiers.length === 1) {
+          var baseR = m.tiers[0];
+          var baseBall = newBall(g.cx, restY(surfaces[m.surface], g.cx, baseR), baseR, "rest", m.surface);
+          baseBall.relX = m.relX;
+          snowmen = snowmen.filter(function (o) { return o !== m; });
+        } else {
+          m.wobbleV += 1.6;
+          // Nhấc tầng trên cùng đi: mặt/khăn/tay hiện dần lại ở tầng
+          // trên cùng mới, các tầng dưới giữ nguyên.
+          m.face = 0; m.arm = 0.12;
+          if (m.tiers.length >= 3) m.scarf = 0;
+          if (m.dots && m.dots.length > m.tiers.length) m.dots.length = m.tiers.length;
+        }
+        gesture.mode = "held"; gesture.ball = lifted;
+        document.body.classList.add("snow-dragging");
+        logEvent("unstack");
+        e.preventDefault(); suppressClick();
+        return;
+      }
+    }
+    // Cầm một cầu có sẵn để ném / đặt chồng
+    for (var j = balls.length - 1; j >= 0; j--) {
+      var b = balls[j];
+      if (b.state === "held" || b.state === "settling") continue;
+      if (Math.hypot(pointer.x - b.x, pointer.y - b.y) < b.r + 16) {
+        if (pushBall === b) pushBall = null;
+        // Nhấn giữ và kéo trực tiếp: đây là cách duy nhất nhặt lại cầu đã
+        // bỏ bằng click; cầm lên rồi thì cầu trở lại cơ chế thường.
+        b.noHover = false;
+        dropSuppress = null;
+        b.state = "held"; b.surface = -1; b.vx = 0; b.vy = 0;
+        gesture.mode = "held"; gesture.ball = b;
+        document.body.classList.add("snow-dragging");
+        logEvent("grab");
+        e.preventDefault(); suppressClick();
+        return;
+      }
+    }
+    // Bốc một nắm tuyết từ lớp tuyết thành cầu — chỉ khi hết nhịp trễ sau
+    // lần thả trước và tại đó còn đủ tuyết đọng.
+    var si = surfaceAtBand(pointer.x, pointer.y);
+    if (si >= 0 && balls.length < MAX_BALLS) {
+      var s = surfaces[si];
+      var hPx = layerHAt(s, pointer.x);
+      if (elapsed < seedCooldownUntil) {
+        setStatus("Vừa thả cầu xong, chờ một nhịp nhỏ rồi mới tạo cầu mới được.");
+        return;
+      }
+      if (hPx < s.minSeed || snowAvg(s, pointer.x, 16) < s.minSeed) {
+        logEvent("bare");
+        setStatus("Chỗ này không còn đủ tuyết đọng nên không bốc được cầu tuyết.");
+        return;
+      }
+      var r2 = clamp(6 + hPx * 0.5, 8, 18);
+      carve(s, pointer.x, r2 * 1.7, Math.min(hPx, 9));
+      var scooped = newBall(pointer.x, pointer.y, r2, "held", -1);
+      gesture.mode = "held"; gesture.ball = scooped;
+      document.body.classList.add("snow-dragging");
+      spawnParticles(pointer.x, pointer.y + r2 * 0.6, 6, 70, "powder", 0);
+      logEvent("scoop");
+      e.preventDefault(); suppressClick();
+    }
+  }
+
+  function throwVelocity(releaseT) {
+    var samples = gesture.samples;
+    if (samples.length < 2) return { vx: 0, vy: 0 };
+    var last = samples[samples.length - 1];
+    if (releaseT - last.t > 90) return { vx: 0, vy: 0 }; // giữ yên rồi thả là đặt xuống, không ném
+    var first = samples[0];
+    for (var i = samples.length - 1; i >= 0; i--) {
+      if (last.t - samples[i].t <= 110) first = samples[i];
+      else break;
+    }
+    var dt = Math.max(16, last.t - first.t) / 1000;
+    // Ném chậm hơn tay kéo để dễ kiểm soát quỹ đạo
+    var vx = (last.x - first.x) / dt * 0.72, vy = (last.y - first.y) / dt * 0.72;
+    var sp = Math.hypot(vx, vy);
+    if (sp > 1050) { vx *= 1050 / sp; vy *= 1050 / sp; }
+    return { vx: vx, vy: vy };
+  }
+
+  function onPointerUp(e) {
+    pointer.down = false;
+    document.body.classList.remove("snow-dragging");
+    if (gesture.mode === "pendingPush") {
+      trackPointer(e);
+      suppressClick();
+      finalizePendingDrop();   // nhấn thả nhanh trên cầu đang lăn = click bỏ cầu
+      return;
+    }
+    if (!snowOn || gesture.mode !== "held" || !gesture.ball) {
+      gesture.mode = null; gesture.ball = null;
+      return;
+    }
+    trackPointer(e);
+    suppressClick();
+    var b = gesture.ball;
+    gesture.mode = null; gesture.ball = null;
+    startSeedCooldown();   // vừa thả cầu: trễ một nhịp trước khi vón cầu mới
+    if (balls.indexOf(b) === -1) return;
+    var vel = e.type === "pointercancel" ? { vx: 0, vy: 0 } : throwVelocity(e.timeStamp || performance.now());
+    var speed = Math.hypot(vel.vx, vel.vy);
+    var si = surfaceAtBand(b.x, b.y + b.r * 0.7);
+
+    // Đang ở phía trên một khối tuyết: chỉ khi đã chạm nhẹ vào điểm tựa
+    // mới bắt đầu lún/ổn định; còn ở trên cao thì thả rơi tự nhiên và
+    // va chạm sẽ quyết định xếp chồng hay đập nát khối bên dưới.
+    var target = findStackTarget(b);
+    if (target && b.y < target.topY) {
+      var contactDist = Math.hypot(b.x - target.snapX, b.y - target.snapY);
+      if (contactDist < Math.max(20, b.r * 0.75)) {
+        if (vel.vy > STACK_MAX_VY) { smashTarget(b, target); return; }
+        if (isGentleTopApproach(b, target, Math.max(0, vel.vy), vel.vx, 0)) {
+          beginSettle(b, target);
+          return;
+        }
+      }
+      if (b.y < target.snapY && Math.abs(b.x - target.snapX) <= Math.max(40, target.topR + b.r * 0.6)) {
+        setFly(b, vel.vx * 0.55, Math.max(0, vel.vy * 0.55));
+        logEvent("drop");
+        return;
+      }
+    }
+    // Kéo dọc lớp tuyết rồi thả: cầu lăn tiếp, chậm hơn tay kéo
+    if (si >= 0 && Math.abs(vel.vy) < 180 && speed < 480) {
+      var s = surfaces[si];
+      b.surface = si;
+      b.relX = b.x - s.rect.left;
+      b.y = restY(s, b.x, b.r);
+      b.vx = vel.vx * 0.6; b.vy = 0;
+      b.state = Math.abs(b.vx) > 20 ? "roll" : "rest";
+      logEvent(speed > 60 ? "rollrelease" : "place");
+      return;
+    }
+    if (speed < THROW_MIN && si >= 0) {
+      var s2 = surfaces[si];
+      b.surface = si; b.relX = b.x - s2.rect.left;
+      b.y = restY(s2, b.x, b.r);
+      b.vx = vel.vx * 0.35; b.vy = 0;
+      b.state = Math.abs(b.vx) > 20 ? "roll" : "rest";
+      logEvent("place");
+      return;
+    }
+    // Kéo thả nhanh: ném cầu theo vector kéo
+    setFly(b, vel.vx, vel.vy);
+    logEvent("throw");
+  }
+
+  on(window, "pointermove", onPointerMove, { passive: true });
+  on(window, "pointerdown", onPointerDown, { passive: false });
+  on(window, "pointerup", onPointerUp, { passive: true });
+  on(window, "pointercancel", onPointerUp, { passive: true });
+  on(document, "visibilitychange", function () {
+    if (document.hidden) {
+      saveSnowState();   // ghi mốc bắt đầu vắng mặt
+      stopLoop(false);
+    } else {
+      var away = lastPersistAt ? Math.max(0, (Date.now() - lastPersistAt) / 1000) : 0;
+      if (away > 1) accumulateAway(away);   // tuyết vẫn rơi lúc tab ẩn
+      saveSnowState();
+      updateRects();
+      startLoop();
+      if (snowOn) draw();
+    }
+  });
+  on(window, "pagehide", function () {
+    // Đang ẩn sẵn thì giữ mốc lúc ẩn, không nuốt mất khoảng vắng mặt.
+    saveSnowState(document.hidden);
+  });
+  on(window, "resize", resize);
+  on(window, "scroll", function () { updateRects(); }, { passive: true });
+
+  /* ================= Bật / tắt / xóa ================= */
+  function applyToggle() {
+    toggleBtn.setAttribute("aria-pressed", String(snowOn));
+    toggleLabel.textContent = snowOn ? "Tuyết: Bật" : "Tuyết: Tắt";
+    if (snowOn) {
+      updateRects();
+      startLoop();
+      setStatus("Tuyết đang rơi xuống và đọng dần trên hai thẻ môn học, cuối trang và một lớp mỏng, phẳng có giới hạn trên thanh tìm kiếm, pill tiến độ, hai nút tuyết, logo Ôn thi K62N.");
+    } else {
+      stopLoop(true);
+      document.body.classList.remove("snow-hover", "snow-dragging");
+      setStatus("Đã tắt tuyết.");
+    }
+  }
+  on(toggleBtn, "click", function () {
+    snowOn = !snowOn;
+    applyToggle();
+    saveSnowState();
+    showToast(snowOn ? "Đã bật tuyết" : "Đã tắt tuyết");
+  });
+  on(resetBtn, "click", function () {
+    balls = []; snowmen = []; particles = [];
+    pushBall = null; gesture.ball = null; gesture.mode = null; dropSuppress = null; seedCooldownUntil = 0; reverseAccum = 0;
+    snowAge = 0; computeSnowTempo();   // đọng lại từ đầu với nhịp ban đầu
+    surfaces.forEach(function (s) { resetLayer(s); });
+    saveSnowState();   // mốc mới: vắng mặt sau khi xóa vẫn bồi từ 0
+    logEvent("reset");
+    setStatus("Đã xóa sạch cầu, người tuyết và tuyết đọng — tuyết sẽ đọng dần từ đầu.");
+    showToast("Đã xóa tuyết");
+    if (snowOn) draw();
+  });
+
+  var toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2400);
+  }
+
+  /* ================= Khởi động ================= */
+  resize();
+  var restoredAway = restoreSnowState();
+  applyToggle();
+  if (restoredAway >= 30 && snowOn) {
+    setStatus("Tuyết vẫn rơi trong lúc bạn vắng mặt — lớp đọng đã bồi thêm tương ứng.");
+  }
+  if (reducedMotion && !snowOn) {
+    setStatus("Máy đang bật giảm chuyển động nên tuyết tắt sẵn — bấm nút Tuyết để bật thủ công.");
+  }
+
+  function destroySnow() {
+    if (destroyed) return;
+    destroyed = true;
+    saveSnowState();
+    stopLoop(false);
+    if (loaderTimer) { window.clearInterval(loaderTimer); loaderTimer = 0; }
+    if (toastTimer) { window.clearTimeout(toastTimer); toastTimer = null; }
+    listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); });
+    listeners = [];
+    document.body.classList.remove("snow-hover", "snow-dragging", "snow-active");
+    [canvas, toggleBtn, resetBtn, panel, statusEl, toastEl].forEach(function (el) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+    canvas.width = 0; canvas.height = 0;
+    balls = []; snowmen = []; particles = []; flakes = []; surfaces = [];
+    pushBall = null; gesture.ball = null; gesture.mode = null;
+    ctx = null;
+  }
+
+  return {
+    destroy: destroySnow,
+    state: function () {
+      return {
+        snowOn: snowOn,
+        listeners: listeners.length,
+        rafActive: rafId !== null,
+        dpr: DPR,
+        canvasPixels: canvas.width * canvas.height,
+        elapsed: Math.round(elapsed * 10) / 10,
+        balls: balls.map(function (b) {
+          return { id: b.id, r: Math.round(b.r * 10) / 10, state: b.state, surface: b.surface, x: Math.round(b.x), y: Math.round(b.y), rollDist: Math.round(b.rollDist), noHover: !!b.noHover };
+        }),
+        snowmen: snowmen.map(function (m) {
+          var g = snowmanGeometry(m);
+          return { tiers: m.tiers.map(function (r) { return Math.round(r * 10) / 10; }), state: m.state, surface: m.surface, x: Math.round(g.cx), topY: Math.round(g.top.y), topR: Math.round(g.top.r), detail: Math.round((m.detail == null ? 1 : m.detail) * 100) / 100, face: Math.round((m.face == null ? 1 : m.face) * 100) / 100, arm: Math.round((m.arm == null ? 1 : m.arm) * 100) / 100, scarf: Math.round((m.scarf == null ? 1 : m.scarf) * 100) / 100, gazeX: Math.round((m.gazeX || 0) * 100) / 100, gazeY: Math.round((m.gazeY || 0) * 100) / 100, look: m.look || null, tierArms: (m.tierLooks || []).map(function (tl) { return !!tl.arm; }), tierParts: (m.tierLooks || []).map(function (tl) { return { arm: !!tl.arm, armMissing: tl.armMissing || [false, false], buttons: tl.buttons || [true, true] }; }), buttonTiers: Math.max(0, m.tiers.length - 1), lift: Math.round((m.lift || 0) * 10) / 10, baseY: Math.round(g.baseY) };
+        }),
+        pointer: { x: Math.round(pointer.x), y: Math.round(pointer.y), has: pointer.has },
+        surfaces: surfaces.map(function (s) {
+          var min = 1e9;
+          for (var i = 0; i < SEG; i++) if (s.h[i] < min) min = s.h[i];
+          var sp = snowSpan(s);
+          return { label: s.label, kind: s.kind, zone: s.zone, flat: !!s.flat, capPx: s.flat ? s.maxH : null, glyph: glyphSummary(s), left: Math.round(s.rect.left), right: Math.round(s.rect.right), top: Math.round(s.rect.top), cornerRadius: { l: Math.round(sp.radL * 10) / 10, r: Math.round(sp.radR * 10) / 10 }, snowSpan: { left: Math.round(sp.x0), right: Math.round(sp.x1) }, maxH: s.maxH, avg: Math.round(avgLayer(s) * 100) / 100, min: Math.round(min / s.maxH * 100) / 100, thicknessPx: { avg: Math.round(avgLayer(s) * s.maxH * 10) / 10, max: Math.round(peakLayer(s) * 10) / 10 }, mounds: s.mounds.map(function (m) { return { center: Math.round(m.center * 100) / 100, strength: Math.round(m.strength * 100) / 100 }; }), profile: Array.prototype.map.call(s.h, function (v) { return Math.round(v / s.maxH * 100) / 100; }), visible: s.visible };
+        }),
+        physics: { gravity: GRAVITY, fastSwipe: FAST_SWIPE, throwMin: THROW_MIN, stackMaxVy: STACK_MAX_VY, safeDrop: SAFE_DROP, minSeedSnow: MIN_SEED_SNOW, minRollSnow: MIN_ROLL_SNOW, seedCooldown: SEED_COOLDOWN },
+        tempo: { snowAge: Math.round(snowAge * 10) / 10, fallFactor: Math.round(fallFactor * 1000) / 1000, accumFactor: Math.round(accumFactor * 1000) / 1000, groundThinBoost: { atZero: Math.round(thinSnowBoost(0) * 1000) / 1000, atHalf: Math.round(thinSnowBoost(0.5) * 1000) / 1000, atFull: Math.round(thinSnowBoost(1) * 1000) / 1000, atDouble: Math.round(thinSnowBoost(2) * 1000) / 1000 } },
+        persistence: { restoredAwaySeconds: Math.round(restoredAwaySeconds), awayCreditedSeconds: Math.round(awayCreditedSeconds), maxAwayCreditSeconds: MAX_AWAY_CREDIT, lastPersistAt: lastPersistAt },
+        seedCooldownRemaining: Math.round(Math.max(0, seedCooldownUntil - elapsed) * 100) / 100,
+        flakeStyle: (function () { var a = flakes.reduce(function (acc, f) { acc.maxR = Math.max(acc.maxR, f.r); acc.maxAlpha = Math.max(acc.maxAlpha, f.alpha); acc.avgR += f.r; acc.avgAlpha += f.alpha; acc.maxWind = Math.max(acc.maxWind, Math.hypot(f.wx || 0, f.wy || 0)); return acc; }, { maxR: 0, maxAlpha: 0, avgR: 0, avgAlpha: 0, maxWind: 0, count: flakes.length }); if (a.count) { a.avgR = Math.round(a.avgR / a.count * 100) / 100; a.avgAlpha = Math.round(a.avgAlpha / a.count * 1000) / 1000; a.maxR = Math.round(a.maxR * 100) / 100; a.maxAlpha = Math.round(a.maxAlpha * 1000) / 1000; a.maxWind = Math.round(a.maxWind); } return a; })(),
+        particles: particles.length,
+        flakes: flakes.length,
+        events: events.slice()
+      };
+    }
+  };
+  }
+
+  window.__hallSnow = {
+    init: function () {
+      if (instance) return;
+      if (document.body.classList.contains("ws-open")) return;
+      instance = createSnow();
+    },
+    destroy: function () {
+      if (!instance) return;
+      var inst = instance;
+      instance = null;
+      inst.destroy();
+    },
+    state: function () {
+      if (!instance) {
+        return { active: false,
+                 canvasCount: document.querySelectorAll("#snowCanvas").length,
+                 snowDomCount: document.querySelectorAll(".snow-toggle,.snow-reset,.mutation-panel").length,
+                 domNodes: document.getElementsByTagName("*").length,
+                 heap: (performance.memory && performance.memory.usedJSHeapSize) || null };
+      }
+      var s = instance.state();
+      s.active = true;
+      s.canvasCount = document.querySelectorAll("#snowCanvas").length;
+      s.snowDomCount = document.querySelectorAll(".snow-toggle,.snow-reset,.mutation-panel").length;
+      s.panelOpen = !!document.querySelector(".mutation-panel[open]");
+      s.domNodes = document.getElementsByTagName("*").length;
+      s.heap = (performance.memory && performance.memory.usedJSHeapSize) || null;
+      return s;
+    }
+  };
+  window.__hallSnow.init();
 })();
 </script>
 </body>
