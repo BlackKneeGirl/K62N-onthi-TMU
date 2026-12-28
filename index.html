@@ -653,9 +653,164 @@
     .toast{transition:none}
     .snow-toggle,.snow-reset{transition:none}
   }
+
+  /* ===== Admin: rà soát nhanh ngân hàng câu hỏi (chỉ hiện khi có cờ) ===== */
+  .admin-tools{position:relative;z-index:41;display:flex;flex-direction:column;gap:8px;
+    margin:18px 0 10px;padding:14px;border:1px solid rgba(143,216,220,.28);border-radius:20px;
+    background:linear-gradient(160deg,rgba(143,216,220,.12),rgba(255,255,255,.035))}
+  .admin-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;
+    padding:5px 11px;border-radius:999px;background:#dff3f4;color:#06282b;
+    font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+  .admin-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#0f766e;
+    box-shadow:0 0 0 3px rgba(15,118,110,.16)}
+  .admin-tools button{width:100%;border-radius:999px;padding:11px 14px;font-size:13.5px;font-weight:750;
+    transition:background .2s ease,border-color .2s ease,transform .2s ease}
+  .admin-list-btn{border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.94);color:#0b0e10}
+  .admin-list-btn:hover{background:#fff;transform:translateY(-1px)}
+  .admin-off-btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted)}
+  .admin-off-btn:hover{border-color:rgba(255,255,255,.38);color:var(--ink)}
+  body.admin-list-open{overflow:hidden}
+  .admin-panel{position:fixed;inset:0;z-index:400;display:none;color:var(--ink);
+    background:radial-gradient(ellipse 70% 38% at 50% -8%,rgba(143,216,220,.16),transparent 68%),
+      linear-gradient(180deg,#0b1013,#06090b 48%,#05070a)}
+  .admin-panel.open{display:block}
+  .admin-scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;
+    padding:22px 22px calc(42px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .admin-shell{max-width:1180px;margin:0 auto}
+  .admin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin:4px 2px 18px}
+  .admin-head h2{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:clamp(30px,4vw,44px);
+    font-weight:500;line-height:1.12;letter-spacing:-.01em}
+  .admin-head p{margin:8px 0 0;color:var(--muted);font-size:14.5px;font-weight:550}
+  .admin-close{flex:0 0 auto;border:1px solid var(--line);background:var(--glass);color:var(--ink);
+    border-radius:999px;padding:11px 18px;font-weight:750}
+  .admin-close:hover{border-color:rgba(255,255,255,.42);background:var(--glass-2)}
+  .admin-toolbar{position:sticky;top:0;z-index:3;padding:14px;border:1px solid var(--line);
+    border-radius:24px;background:rgba(13,18,21,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    box-shadow:0 22px 52px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08)}
+  .admin-filters{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(4,minmax(145px,1fr));gap:10px}
+  .admin-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .admin-field label{font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--faint)}
+  .admin-field input,.admin-field select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:14px;
+    background:rgba(255,255,255,.055);color:var(--ink);padding:0 13px;font:inherit;font-size:14px;font-weight:600;outline:none}
+  .admin-field select option{color:#111;background:#fff}
+  .admin-field input:focus,.admin-field select:focus{border-color:rgba(143,216,220,.72);
+    box-shadow:0 0 0 3px rgba(143,216,220,.14)}
+  .admin-markbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px;
+    padding-top:13px;border-top:1px solid var(--line-soft)}
+  .admin-markbar .admin-mark-count{font-size:13.5px;font-weight:750;color:#c9ecee;margin-right:auto}
+  .admin-markbar button{border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.055);
+    color:var(--ink);padding:9px 15px;font-size:13px;font-weight:750}
+  .admin-markbar button:hover:not(:disabled){border-color:rgba(255,255,255,.42);background:var(--glass-2)}
+  .admin-markbar button:disabled{opacity:.42;cursor:not-allowed}
+  .admin-status{min-height:20px;margin:14px 4px 4px;color:var(--muted);font-size:13.5px;font-weight:650}
+  .admin-status b{color:var(--ink)}
+  .admin-list{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+  .admin-card{border:1px solid var(--line-soft);border-radius:22px;padding:18px 20px;
+    background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.032));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+  .admin-card.marked{border-color:rgba(255,209,102,.62);background:linear-gradient(165deg,rgba(255,209,102,.10),rgba(255,255,255,.032))}
+  .admin-card-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .admin-id-btn{border:1px solid rgba(255,255,255,.72);background:rgba(255,255,255,.94);color:#0b0e10;
+    border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:850;font-variant-numeric:tabular-nums}
+  .admin-id-btn:hover{background:#fff}
+  .admin-meta{color:var(--muted);font-size:12.5px;font-weight:650}
+  .admin-chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;
+    padding:4px 9px;font-size:11px;font-weight:800;letter-spacing:.03em;color:var(--muted)}
+  .admin-chip.flag{border-color:rgba(255,209,102,.55);color:#ffd98a;background:rgba(255,209,102,.08)}
+  .admin-chip.long{border-color:rgba(196,181,253,.5);color:#d8ccff;background:rgba(167,139,250,.09)}
+  .admin-chip.meta-opt{border-color:rgba(143,216,220,.45);color:#c9ecee;background:rgba(143,216,220,.08)}
+  .admin-chip.missing{border-color:rgba(252,165,165,.5);color:#fecaca;background:rgba(248,113,113,.08)}
+  .admin-card-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .admin-mark-btn,.admin-copy-btn{border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.045);
+    color:var(--muted);padding:7px 12px;font-size:12.5px;font-weight:750}
+  .admin-mark-btn[aria-pressed="true"]{border-color:rgba(255,209,102,.72);background:rgba(255,209,102,.16);color:#ffe1a1}
+  .admin-mark-btn:hover,.admin-copy-btn:hover{border-color:rgba(255,255,255,.42);color:var(--ink)}
+  .admin-question{margin:14px 0 0;font-size:17px;line-height:1.55;font-weight:720;overflow-wrap:anywhere}
+  .admin-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0 0;padding:0;list-style:none}
+  .admin-option{display:flex;align-items:flex-start;gap:11px;min-width:0;border:1px solid var(--line-soft);
+    border-radius:15px;padding:11px 13px;background:rgba(255,255,255,.028);color:#d8dfe3;
+    font-size:14px;line-height:1.45;font-weight:550;overflow-wrap:anywhere}
+  .admin-option .admin-letter{flex:0 0 27px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
+    border:1px solid rgba(255,255,255,.28);font-size:12px;font-weight:850;color:var(--muted)}
+  .admin-option.correct{border-color:rgba(110,231,183,.72);background:rgba(52,211,153,.14);color:#ecfdf5}
+  .admin-option.correct .admin-letter{border-color:#a7f3d0;background:#a7f3d0;color:#064e3b}
+  .admin-correct-tag{margin-left:auto;flex:0 0 auto;border-radius:999px;background:#a7f3d0;color:#064e3b;
+    padding:3px 8px;font-size:11px;font-weight:850;white-space:nowrap}
+  .admin-explain{margin-top:13px;border-top:1px solid var(--line-soft);padding-top:11px}
+  .admin-explain summary{cursor:pointer;color:#c9ecee;font-size:13.5px;font-weight:800;list-style:none}
+  .admin-explain summary::-webkit-details-marker{display:none}
+  .admin-explain summary::after{content:" +";color:var(--faint)}
+  .admin-explain[open] summary::after{content:" −"}
+  .admin-explain p{margin:9px 0 0;color:var(--muted);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+  .admin-empty{border:1px dashed rgba(255,255,255,.22);border-radius:22px;padding:34px 22px;text-align:center;
+    color:var(--muted);font-weight:650}
+  .admin-empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+  .admin-more{display:block;margin:18px auto 0;border:1px solid rgba(255,255,255,.72);border-radius:999px;
+    background:rgba(255,255,255,.94);color:#0b0e10;padding:13px 24px;font-weight:800}
+  .admin-more:hover{background:#fff}
+  .admin-more[hidden]{display:none}
+  @media(max-width:980px){
+    .admin-filters{grid-template-columns:1fr 1fr}
+    .admin-field.search{grid-column:1/-1}
+  }
+  @media(max-width:880px){
+    .admin-tools{flex-direction:row;align-items:center;flex-wrap:wrap;margin:8px 0;padding:10px}
+    .admin-tools button{width:auto}
+    .admin-scroll{padding:16px 14px calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .admin-head{margin-bottom:14px}
+    .admin-toolbar{border-radius:20px;padding:12px}
+    .admin-options{grid-template-columns:1fr}
+    .admin-card{padding:16px}
+    .admin-card-actions{margin-left:0;width:100%}
+    .admin-question{font-size:16px}
+  }
+  @media(max-width:560px){
+    .admin-filters{grid-template-columns:1fr}
+    .admin-head{align-items:flex-start}
+    .admin-close{padding:10px 14px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .admin-tools button{transition:none}
+  }
 </style>
 </head>
 <body>
+<script>
+(function(){
+  "use strict";
+  var ADMIN_KEY = "on-thi-k62n-admin-v1";
+  /* Chỉ lưu bản băm SHA-256 của mã kích hoạt, không lưu mã gốc trong trang.
+     Đây là cổng tiện ích ẩn/hiện giao diện rà soát trên dữ liệu câu hỏi đã
+     nhúng sẵn trong trang tĩnh, không phải kiểm soát truy cập phía máy chủ. */
+  var ADMIN_TOKEN_HASH = "99f464f4afda722fa22a48efde83be3d0a93162554b236812335d62efd71a025";
+  var state = { key: ADMIN_KEY, enabled: false, ready: null };
+  try{
+    state.enabled = window.localStorage.getItem(ADMIN_KEY) === "1";
+    var params = new URLSearchParams(window.location.search);
+    if(params.has("admin")){
+      var supplied = params.get("admin") || "";
+      params.delete("admin");
+      var query = params.toString();
+      window.history.replaceState(null, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+      if(window.crypto && window.crypto.subtle && window.TextEncoder){
+        state.ready = window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(supplied))
+          .then(function(buffer){
+            var hex = Array.prototype.map.call(new Uint8Array(buffer), function(byte){
+              return byte.toString(16).padStart(2, "0");
+            }).join("");
+            if(hex === ADMIN_TOKEN_HASH){
+              try{ window.localStorage.setItem(ADMIN_KEY, "1"); }catch(e){}
+              state.enabled = true;
+            }
+            return state.enabled;
+          })
+          .catch(function(){ return state.enabled; });
+      }
+    }
+  }catch(e){}
+  window.__onThiAdmin = state;
+})();
+</script>
 <div class="loader" id="liquidLoader" role="button" tabindex="0" aria-label="Bỏ qua màn hình tải">
   <div class="loader-shade" aria-hidden="true"></div>
   <div class="loader-dots" aria-hidden="true"></div>
@@ -1129,8 +1284,11 @@
           (ch.questions || []).forEach(function(q){
             var options = q.options || [];
             qIndex.push({
-              subjectId: sub.id, subjectName: sub.name, chapterName: ch.name,
+              subjectId: sub.id, subjectName: sub.name,
+              chapterId: ch.id, chapterName: ch.name,
               qid: q.id, text: q.text, options: options,
+              correct: Array.isArray(q.correct) ? q.correct : [],
+              explanation: q.explanation || "", flagged: !!q.flagged,
               normQ: norm(q.text),
               normOpts: options.map(function(o){ return norm(o); }),
               normAll: norm(q.text + " " + options.join(" "))
@@ -1141,6 +1299,7 @@
     }catch(e){ qIndex = []; }
     return qIndex;
   }
+  window.__getQuestionBank = buildQIndex;
   function parseIdQuery(q){
     var m = String(q || "").trim().match(/^(?:id\s*:?\s*)?#?\s*(\d+)$/i);
     return m ? Number(m[1]) : null;
@@ -1581,6 +1740,433 @@
     if(loader && loader.parentNode) loader.parentNode.removeChild(loader);
     document.body.classList.remove("is-loading");
     openWorkspace(startHash, null);
+  }
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  function initAdmin(){
+  var adminState = window.__onThiAdmin;
+  if(!adminState || !adminState.enabled) return;
+
+  var PAGE_SIZE = 50;
+  var LONG_LIMIT = 300;
+  var bank = null;
+  var filtered = [];
+  var shown = PAGE_SIZE;
+  var marked = new Set();
+  var searchTimer = 0;
+
+  function norm(s){
+    return String(s || "").toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+  }
+  function el(tag, className, text){
+    var node = document.createElement(tag);
+    if(className) node.className = className;
+    if(text != null) node.textContent = text;
+    return node;
+  }
+  function formatNumber(n){
+    return Number(n).toLocaleString("vi-VN");
+  }
+
+  /* Huy hiệu + nút ở sảnh, chỉ được tạo khi cờ admin đang bật. */
+  var tools = el("div", "admin-tools");
+  tools.id = "adminTools";
+  var badge = el("span", "admin-badge", "Admin");
+  var listBtn = el("button", "admin-list-btn", "Danh sách câu hỏi");
+  listBtn.type = "button";
+  listBtn.id = "adminListBtn";
+  var offBtn = el("button", "admin-off-btn", "Tắt admin");
+  offBtn.type = "button";
+  offBtn.id = "adminOffBtn";
+  tools.appendChild(badge);
+  tools.appendChild(listBtn);
+  tools.appendChild(offBtn);
+  var settingsBtn = document.getElementById("settingsBtn");
+  if(settingsBtn && settingsBtn.parentNode) settingsBtn.parentNode.insertBefore(tools, settingsBtn);
+
+  /* Trang rà soát toàn màn hình. Nội dung câu hỏi luôn gán bằng textContent. */
+  var panel = el("section", "admin-panel");
+  panel.id = "adminPanel";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-labelledby", "adminTitle");
+  panel.innerHTML =
+    '<div class="admin-scroll" id="adminScroll"><div class="admin-shell">' +
+      '<div class="admin-head"><div>' +
+        '<h2 id="adminTitle">Danh sách câu hỏi</h2>' +
+        '<p id="adminSubtitle">Rà soát nhanh Ứng dụng AI trong Kinh doanh và Pháp luật đại cương.</p>' +
+      '</div><button class="admin-close" type="button" id="adminCloseBtn">Đóng</button></div>' +
+      '<div class="admin-toolbar">' +
+        '<div class="admin-filters">' +
+          '<div class="admin-field search"><label for="adminSearch">Tìm kiếm</label>' +
+            '<input id="adminSearch" type="search" autocomplete="off" placeholder="Nội dung, phương án hoặc ID (vd: thua ke, 1122)"></div>' +
+          '<div class="admin-field"><label for="adminSubject">Môn</label><select id="adminSubject"></select></div>' +
+          '<div class="admin-field"><label for="adminChapter">Chương</label><select id="adminChapter"></select></div>' +
+          '<div class="admin-field"><label for="adminAnomaly">Bất thường</label><select id="adminAnomaly">' +
+            '<option value="all">Tất cả câu</option>' +
+            '<option value="flagged">Câu flagged</option>' +
+            '<option value="long">Đề dài trên 300 ký tự</option>' +
+            '<option value="meta">Có phương án “cả 3/ba…”</option>' +
+            '<option value="missing">Thiếu giải thích</option>' +
+            '<option value="marked">Đã đánh dấu nghi ngờ</option>' +
+          '</select></div>' +
+          '<div class="admin-field"><label for="adminSort">Sắp xếp</label><select id="adminSort">' +
+            '<option value="id-asc">ID tăng dần</option>' +
+            '<option value="length-desc">Đề dài nhất trước</option>' +
+            '<option value="id-desc">ID giảm dần</option>' +
+          '</select></div>' +
+        '</div>' +
+        '<div class="admin-markbar">' +
+          '<span class="admin-mark-count" id="adminMarkCount">Chưa đánh dấu câu nào</span>' +
+          '<button type="button" id="adminCopyMarked" disabled>Sao chép ID đã đánh dấu</button>' +
+          '<button type="button" id="adminClearMarked" disabled>Xóa đánh dấu</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="admin-status" id="adminStatus" aria-live="polite"></p>' +
+      '<div class="admin-list" id="adminList"></div>' +
+      '<button class="admin-more" type="button" id="adminMore" hidden>Xem thêm</button>' +
+    '</div></div>';
+  document.body.appendChild(panel);
+
+  var scrollBox = panel.querySelector("#adminScroll");
+  var subtitle = panel.querySelector("#adminSubtitle");
+  var searchInput = panel.querySelector("#adminSearch");
+  var subjectSelect = panel.querySelector("#adminSubject");
+  var chapterSelect = panel.querySelector("#adminChapter");
+  var anomalySelect = panel.querySelector("#adminAnomaly");
+  var sortSelect = panel.querySelector("#adminSort");
+  var status = panel.querySelector("#adminStatus");
+  var list = panel.querySelector("#adminList");
+  var moreBtn = panel.querySelector("#adminMore");
+  var markCount = panel.querySelector("#adminMarkCount");
+  var copyMarkedBtn = panel.querySelector("#adminCopyMarked");
+  var clearMarkedBtn = panel.querySelector("#adminClearMarked");
+
+  function prepareBank(){
+    if(bank) return bank;
+    bank = typeof window.__getQuestionBank === "function" ? window.__getQuestionBank() : [];
+    bank.forEach(function(q){
+      q.textLength = String(q.text || "").length;
+      q.isLong = q.textLength > LONG_LIMIT;
+      q.hasMetaOption = (q.options || []).some(function(option){
+        return /\bca (3|ba) phuong an\b/.test(norm(option));
+      });
+      q.missingExplanation = !String(q.explanation || "").trim();
+    });
+    return bank;
+  }
+
+  function addOption(select, value, label){
+    var option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    select.appendChild(option);
+  }
+
+  function populateSubjects(){
+    var counts = {};
+    prepareBank().forEach(function(q){ counts[q.subjectId] = (counts[q.subjectId] || 0) + 1; });
+    subjectSelect.innerHTML = "";
+    addOption(subjectSelect, "all", "Cả hai môn (" + formatNumber(bank.length) + ")");
+    var seen = {};
+    bank.forEach(function(q){
+      if(seen[q.subjectId]) return;
+      seen[q.subjectId] = true;
+      addOption(subjectSelect, String(q.subjectId),
+        q.subjectName + " (" + formatNumber(counts[q.subjectId] || 0) + ")");
+    });
+    var aiCount = counts[1] || 0;
+    var lawCount = counts[2] || 0;
+    subtitle.textContent = formatNumber(bank.length) + " câu: " + formatNumber(aiCount) +
+      " câu Ứng dụng AI trong Kinh doanh · " + formatNumber(lawCount) +
+      " câu Pháp luật đại cương. Bấm ID để mở câu ở chế độ luyện.";
+  }
+
+  function populateChapters(){
+    var previous = chapterSelect.value || "all";
+    var subjectId = subjectSelect.value;
+    var chapters = [];
+    var byKey = {};
+    prepareBank().forEach(function(q){
+      if(subjectId !== "all" && String(q.subjectId) !== subjectId) return;
+      var key = q.subjectId + ":" + q.chapterId;
+      if(!byKey[key]){
+        byKey[key] = { key: key, name: q.chapterName, subjectName: q.subjectName, count: 0 };
+        chapters.push(byKey[key]);
+      }
+      byKey[key].count++;
+    });
+    chapterSelect.innerHTML = "";
+    addOption(chapterSelect, "all", "Tất cả chương");
+    chapters.forEach(function(ch){
+      var prefix = subjectId === "all" ? (ch.subjectName === "Pháp luật đại cương" ? "PL · " : "AI · ") : "";
+      addOption(chapterSelect, ch.key, prefix + ch.name + " (" + formatNumber(ch.count) + ")");
+    });
+    chapterSelect.value = byKey[previous] ? previous : "all";
+  }
+
+  function populateAnomalyCounts(){
+    var counts = { flagged: 0, long: 0, meta: 0, missing: 0 };
+    prepareBank().forEach(function(q){
+      if(q.flagged) counts.flagged++;
+      if(q.isLong) counts.long++;
+      if(q.hasMetaOption) counts.meta++;
+      if(q.missingExplanation) counts.missing++;
+    });
+    Array.prototype.forEach.call(anomalySelect.options, function(option){
+      if(option.value === "flagged") option.textContent = "Câu flagged (" + formatNumber(counts.flagged) + ")";
+      if(option.value === "long") option.textContent = "Đề dài trên 300 ký tự (" + formatNumber(counts.long) + ")";
+      if(option.value === "meta") option.textContent = "Có phương án “cả 3/ba…” (" + formatNumber(counts.meta) + ")";
+      if(option.value === "missing") option.textContent = "Thiếu giải thích (" + formatNumber(counts.missing) + ")";
+    });
+  }
+
+  function matchesSearch(q, query){
+    var raw = String(query || "").trim();
+    if(!raw) return true;
+    var idMatch = raw.match(/^(?:id\s*:?\s*)?#?\s*(\d+)$/i);
+    if(idMatch) return q.qid === Number(idMatch[1]);
+    var normalized = norm(raw).trim().replace(/\s+/g, " ");
+    if(!normalized) return true;
+    var haystack = q.normAll + " id " + q.qid;
+    return normalized.split(" ").every(function(token){
+      return haystack.indexOf(token) >= 0;
+    });
+  }
+
+  function matchesAnomaly(q){
+    var value = anomalySelect.value;
+    if(value === "flagged") return q.flagged;
+    if(value === "long") return q.isLong;
+    if(value === "meta") return q.hasMetaOption;
+    if(value === "missing") return q.missingExplanation;
+    if(value === "marked") return marked.has(q.qid);
+    return true;
+  }
+
+  function updateMarkBar(){
+    var count = marked.size;
+    markCount.textContent = count
+      ? "Đã đánh dấu " + formatNumber(count) + " câu nghi ngờ"
+      : "Chưa đánh dấu câu nào";
+    copyMarkedBtn.disabled = count === 0;
+    clearMarkedBtn.disabled = count === 0;
+  }
+
+  function copyText(text, doneMessage){
+    function done(){
+      status.textContent = doneMessage;
+    }
+    function fallback(){
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try{ document.execCommand("copy"); }catch(e){}
+      area.remove();
+      done();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    }else{
+      fallback();
+    }
+  }
+
+  function chip(text, className){
+    return el("span", "admin-chip" + (className ? " " + className : ""), text);
+  }
+
+  function renderCard(q){
+    var card = el("article", "admin-card" + (marked.has(q.qid) ? " marked" : ""));
+    card.dataset.qid = String(q.qid);
+
+    var top = el("div", "admin-card-top");
+    var idBtn = el("button", "admin-id-btn", "ID " + q.qid);
+    idBtn.type = "button";
+    idBtn.title = "Mở câu này ở chế độ luyện";
+    idBtn.setAttribute("aria-label", "Mở câu ID " + q.qid + " ở chế độ luyện");
+    idBtn.addEventListener("click", function(){
+      closePanel();
+      if(typeof window.__openTracQuestion === "function"){
+        window.__openTracQuestion(q.subjectId, q.qid);
+      }
+    });
+    top.appendChild(idBtn);
+    top.appendChild(el("span", "admin-meta", q.subjectName + " · " + q.chapterName));
+    if(q.flagged) top.appendChild(chip("Flagged", "flag"));
+    if(q.isLong) top.appendChild(chip("Đề dài " + formatNumber(q.textLength) + " ký tự", "long"));
+    else top.appendChild(chip("Đề " + formatNumber(q.textLength) + " ký tự", ""));
+    if(q.hasMetaOption) top.appendChild(chip("Có “cả 3/ba…”", "meta-opt"));
+    if(q.missingExplanation) top.appendChild(chip("Thiếu giải thích", "missing"));
+
+    var actions = el("span", "admin-card-actions");
+    var markBtn = el("button", "admin-mark-btn", marked.has(q.qid) ? "✓ Đã đánh dấu" : "Đánh dấu nghi ngờ");
+    markBtn.type = "button";
+    markBtn.setAttribute("aria-pressed", marked.has(q.qid) ? "true" : "false");
+    markBtn.addEventListener("click", function(){
+      if(marked.has(q.qid)) marked.delete(q.qid);
+      else marked.add(q.qid);
+      updateMarkBar();
+      if(anomalySelect.value === "marked"){
+        applyFilters(true, true);
+      }else{
+        card.classList.toggle("marked", marked.has(q.qid));
+        markBtn.textContent = marked.has(q.qid) ? "✓ Đã đánh dấu" : "Đánh dấu nghi ngờ";
+        markBtn.setAttribute("aria-pressed", marked.has(q.qid) ? "true" : "false");
+      }
+    });
+    var copyBtn = el("button", "admin-copy-btn", "Sao chép ID");
+    copyBtn.type = "button";
+    copyBtn.addEventListener("click", function(){
+      copyText(String(q.qid), "Đã sao chép ID " + q.qid + ".");
+    });
+    actions.appendChild(markBtn);
+    actions.appendChild(copyBtn);
+    top.appendChild(actions);
+    card.appendChild(top);
+
+    card.appendChild(el("p", "admin-question", q.text));
+
+    var options = el("ul", "admin-options");
+    (q.options || []).forEach(function(optionText, index){
+      var isCorrect = (q.correct || []).indexOf(index) >= 0;
+      var item = el("li", "admin-option" + (isCorrect ? " correct" : ""));
+      item.appendChild(el("span", "admin-letter", String.fromCharCode(65 + index)));
+      item.appendChild(el("span", "", optionText));
+      if(isCorrect) item.appendChild(el("span", "admin-correct-tag", "✓ Đúng"));
+      options.appendChild(item);
+    });
+    card.appendChild(options);
+
+    var details = el("details", "admin-explain");
+    details.appendChild(el("summary", "", "Giải thích"));
+    details.appendChild(el("p", "", q.missingExplanation ? "Chưa có giải thích." : q.explanation));
+    card.appendChild(details);
+    return card;
+  }
+
+  function renderList(){
+    list.innerHTML = "";
+    if(!filtered.length){
+      var empty = el("div", "admin-empty");
+      empty.appendChild(el("b", "", "Không có câu nào khớp bộ lọc"));
+      empty.appendChild(document.createTextNode("Thử bỏ bớt điều kiện lọc hoặc đổi từ khóa tìm kiếm."));
+      list.appendChild(empty);
+    }else{
+      var fragment = document.createDocumentFragment();
+      filtered.slice(0, shown).forEach(function(q){ fragment.appendChild(renderCard(q)); });
+      list.appendChild(fragment);
+    }
+    var visible = Math.min(shown, filtered.length);
+    status.innerHTML = "";
+    var strong = el("b", "", "Hiển thị " + formatNumber(visible) + " / " + formatNumber(filtered.length) + " câu");
+    status.appendChild(strong);
+    if(filtered.length > visible){
+      status.appendChild(document.createTextNode(" · bấm Xem thêm để tải tiếp 50 câu"));
+    }
+    moreBtn.hidden = visible >= filtered.length;
+    if(!moreBtn.hidden){
+      moreBtn.textContent = "Xem thêm 50 câu (còn " + formatNumber(filtered.length - visible) + ")";
+    }
+  }
+
+  function applyFilters(preserveShown, preserveScroll){
+    var oldScroll = preserveScroll ? scrollBox.scrollTop : 0;
+    var subjectId = subjectSelect.value;
+    var chapterKey = chapterSelect.value;
+    var query = searchInput.value;
+    var isIdQuery = /^(?:id\s*:?\s*)?#?\s*\d+$/i.test(String(query || "").trim());
+    filtered = prepareBank().filter(function(q){
+      if(isIdQuery) return matchesSearch(q, query);
+      if(subjectId !== "all" && String(q.subjectId) !== subjectId) return false;
+      if(chapterKey !== "all" && (q.subjectId + ":" + q.chapterId) !== chapterKey) return false;
+      if(!matchesAnomaly(q)) return false;
+      return matchesSearch(q, query);
+    });
+    if(sortSelect.value === "length-desc"){
+      filtered.sort(function(a, b){ return b.textLength - a.textLength || a.qid - b.qid; });
+    }else if(sortSelect.value === "id-desc"){
+      filtered.sort(function(a, b){ return b.qid - a.qid; });
+    }else{
+      filtered.sort(function(a, b){ return a.qid - b.qid; });
+    }
+    if(!preserveShown) shown = PAGE_SIZE;
+    shown = Math.max(PAGE_SIZE, Math.min(shown, Math.max(filtered.length, PAGE_SIZE)));
+    renderList();
+    if(preserveScroll) scrollBox.scrollTop = oldScroll;
+  }
+
+  function openPanel(){
+    prepareBank();
+    if(!subjectSelect.options.length){
+      populateSubjects();
+      populateChapters();
+      populateAnomalyCounts();
+      applyFilters(false, false);
+    }
+    panel.classList.add("open");
+    document.body.classList.add("admin-list-open");
+    searchInput.focus({ preventScroll: true });
+  }
+  function closePanel(){
+    panel.classList.remove("open");
+    document.body.classList.remove("admin-list-open");
+    listBtn.focus({ preventScroll: true });
+  }
+
+  listBtn.addEventListener("click", openPanel);
+  panel.querySelector("#adminCloseBtn").addEventListener("click", closePanel);
+  document.addEventListener("keydown", function(event){
+    if(event.key === "Escape" && panel.classList.contains("open")) closePanel();
+  });
+  searchInput.addEventListener("input", function(){
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(function(){ applyFilters(false, false); }, 100);
+  });
+  subjectSelect.addEventListener("change", function(){
+    populateChapters();
+    applyFilters(false, false);
+  });
+  chapterSelect.addEventListener("change", function(){ applyFilters(false, false); });
+  anomalySelect.addEventListener("change", function(){ applyFilters(false, false); });
+  sortSelect.addEventListener("change", function(){ applyFilters(false, false); });
+  moreBtn.addEventListener("click", function(){
+    shown += PAGE_SIZE;
+    renderList();
+  });
+  copyMarkedBtn.addEventListener("click", function(){
+    var ids = Array.from(marked).sort(function(a, b){ return a - b; });
+    copyText(ids.join(", "), "Đã sao chép " + formatNumber(ids.length) + " ID đã đánh dấu: " + ids.join(", ") + ".");
+  });
+  clearMarkedBtn.addEventListener("click", function(){
+    marked.clear();
+    updateMarkBar();
+    applyFilters(true, true);
+  });
+  offBtn.addEventListener("click", function(){
+    try{ window.localStorage.removeItem(adminState.key); }catch(e){}
+    adminState.enabled = false;
+    panel.remove();
+    tools.remove();
+    document.body.classList.remove("admin-list-open");
+  });
+
+  updateMarkBar();
+  }
+
+  var adminState = window.__onThiAdmin;
+  if(adminState && adminState.enabled){
+    initAdmin();
+  }else if(adminState && adminState.ready){
+    adminState.ready.then(function(enabled){ if(enabled) initAdmin(); });
   }
 })();
 </script>
@@ -3521,7 +4107,7 @@
   /* ================= Tương tác chuột / cảm ứng ================= */
   function isInteractiveTarget(e) {
     return e.target && e.target.closest &&
-      e.target.closest("button, input, a, textarea, select, summary, .overlay, .mutation-panel");
+      e.target.closest("button, input, a, textarea, select, summary, .overlay, .mutation-panel, .admin-panel, .admin-tools");
   }
   function settingsOpen() {
     return !!(settingsOverlay && settingsOverlay.classList.contains("open"));
