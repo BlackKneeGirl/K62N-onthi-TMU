@@ -737,10 +737,7 @@
   .admin-correct-tag{margin-left:auto;flex:0 0 auto;border-radius:999px;background:#a7f3d0;color:#064e3b;
     padding:3px 8px;font-size:11px;font-weight:850;white-space:nowrap}
   .admin-explain{margin-top:13px;border-top:1px solid var(--line-soft);padding-top:11px}
-  .admin-explain summary{cursor:pointer;color:#c9ecee;font-size:13.5px;font-weight:800;list-style:none}
-  .admin-explain summary::-webkit-details-marker{display:none}
-  .admin-explain summary::after{content:" +";color:var(--faint)}
-  .admin-explain[open] summary::after{content:" −"}
+  .admin-explain h4{margin:0;color:#c9ecee;font-size:13.5px;font-weight:800}
   .admin-explain p{margin:9px 0 0;color:var(--muted);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
   .admin-empty{border:1px dashed rgba(255,255,255,.22);border-radius:22px;padding:34px 22px;text-align:center;
     color:var(--muted);font-weight:650}
@@ -2046,10 +2043,10 @@
     });
     card.appendChild(options);
 
-    var details = el("details", "admin-explain");
-    details.appendChild(el("summary", "", "Giải thích"));
-    details.appendChild(el("p", "", q.missingExplanation ? "Chưa có giải thích." : q.explanation));
-    card.appendChild(details);
+    var explain = el("div", "admin-explain");
+    explain.appendChild(el("h4", "", "Giải thích"));
+    explain.appendChild(el("p", "", q.missingExplanation ? "Chưa có giải thích." : q.explanation));
+    card.appendChild(explain);
     return card;
   }
 
